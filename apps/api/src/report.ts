@@ -48,7 +48,7 @@ export async function marketingReport(
     prisma.event.findMany({ where: { name: 'bot_start', createdAt: period } }),
     prisma.lead.findMany({ where: { createdAt: period }, select: { source: true } }),
     prisma.event.findMany({ where: { name: 'branch_selected', createdAt: period } }),
-    prisma.event.count({ where: { name: 'psy_form_submitted', createdAt: period } }),
+    prisma.event.count({ where: { name: 'psy_application_sent', createdAt: period } }),
     prisma.event.count({ where: { name: 'crisis_opened_from_bot', createdAt: period } }),
     prisma.psychologist.findMany({
       where: { createdAt: period },

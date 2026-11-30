@@ -127,7 +127,7 @@ packages/shared  общие типы и схемы
 
 - `pnpm --filter @psydog/api report` — отчёт за 7 дней: старты по меткам, ветки, лист ожидания, опрос пилота (доля «часто» про вину), психологи от клиентов и коллег.
 - `pnpm --filter @psydog/api report quotes` — анонимные цитаты из опроса, только с согласием.
-- `pnpm --filter @psydog/api launch pilot` — заявки психологов в пилот; `launch accept <код…>` / `launch queue <код…>` — решение по заявке.
+- `pnpm --filter @psydog/api launch pilot` — заявки психологов в пилот; `launch accept <код…>` / `launch queue <код…>` — решение по заявке. Условия пилота — `PILOT_CLIENT_LIMIT` и `PILOT_ENDS_AT` в `.env`.
 - `pnpm --filter @psydog/api launch plan` — сколько человек в какой дорожке дня запуска.
 - `pnpm --filter @psydog/api launch send` — рассылка дня запуска: каждому своё сообщение, один раз, порциями. Повторный запуск дошлёт только тем, кому ещё не ушло.
 - `pnpm --filter @psydog/api launch delay "25 ноября"` — если пилот сдвигается: одно честное сообщение с новой датой.

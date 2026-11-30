@@ -21,6 +21,7 @@ import { GuestDone, GuestHello, GuestNext, GuestPractice } from './pages/guest/G
 import { ShowPsy, ShowPsySent } from './pages/guest/ShowPsy';
 import { HowToChoose, NoPsy } from './pages/guest/NoPsy';
 import { PsyFromClient } from './pages/psychologist/FromClient';
+import { PilotEnding, PilotWelcome, PsyStart } from './pages/psychologist/Pilot';
 
 export function App() {
   return (
@@ -51,6 +52,9 @@ export function App() {
       <Route path="/how-to-choose" element={<HowToChoose />} />
       <Route path="/p/clients" element={<PsyClients />} />
       <Route path="/p/invite" element={<PsyInvite />} />
+      <Route path="/p/pilot" element={<PilotWelcome />} />
+      <Route path="/p/start" element={<PsyStart />} />
+      <Route path="/p/pilot-ending" element={<PilotEnding />} />
       <Route path="/p/clients/:id" element={<PsyClientSummary />} />
       <Route path="/p/clients/:id/assign" element={<PsyAssign />} />
       {import.meta.env.DEV && <Route path="/dev/character" element={<CharacterDemo />} />}

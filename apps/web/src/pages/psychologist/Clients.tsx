@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, UserPlus } from 'lucide-react';
 import type { PsyClientListItem, PsyReferral } from '@psydog/shared';
@@ -9,6 +9,7 @@ import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useMe } from '@/lib/me';
 import { ReferralCards } from '@/components/ReferralCard';
+import { PilotEndingCard, usePilot } from './Pilot';
 
 export function PsyClients() {
   const me = useMe();
@@ -23,12 +24,17 @@ export function PsyClients() {
     queryFn: () => api<PsyReferral[]>('/p/referrals'),
   });
 
-  if (clients.isPending) return <Loading />;
+  const pilot = usePilot();
+
+  if (clients.isPending || pilot.isPending) return <Loading />;
+  // Ф7: принятых в пилот один раз встречаем экраном «Добро пожаловать в пилот»
+  if (pilot.data?.inPilot && !pilot.data.welcomed) return <Navigate to="/p/pilot" replace />;
 
   return (
     <Screen title="Мои клиенты" tabs="psy">
       {me.data?.psychologist && <Hint>{me.data.psychologist.displayName}</Hint>}
       {!clients.data && <ErrorNote />}
+      {pilot.data?.endsInDays != null && <PilotEndingCard days={pilot.data.endsInDays} />}
       <ReferralCards />
       {clients.data?.length === 0 && !referrals.data?.length && (
         <Hint>Пока никого. Создай ссылку-приглашение и отправь её клиенту.</Hint>

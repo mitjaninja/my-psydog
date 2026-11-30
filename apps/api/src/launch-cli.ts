@@ -16,6 +16,7 @@ import {
   type LaunchSegment,
 } from './launch.js';
 import { telegramNotifier } from './notifier.js';
+import { track } from './bot/funnel.js';
 
 const [cmd, ...args] = process.argv.slice(2);
 
@@ -41,11 +42,18 @@ async function main() {
   }
   if (cmd === 'accept' || cmd === 'queue') {
     if (!args.length) throw new Error('Укажите коды лидов из `launch pilot`');
-    const r = await prisma.lead.updateMany({
+    const leads = await prisma.lead.findMany({
       where: { refCode: { in: args }, branch: 'PSYCHOLOGIST' },
-      data: { pilotStatus: cmd === 'accept' ? 'ACCEPTED' : 'QUEUED' },
     });
-    console.log(`Обновлено: ${r.count} из ${args.length}`);
+    const accepted = cmd === 'accept';
+    for (const l of leads) {
+      await prisma.lead.update({
+        where: { tgId: l.tgId },
+        data: { pilotStatus: accepted ? 'ACCEPTED' : 'QUEUED' },
+      });
+      await track(prisma, l.tgId, accepted ? 'psy_pilot_accepted' : 'psy_pilot_waitlisted');
+    }
+    console.log(`Обновлено: ${leads.length} из ${args.length}`);
     return;
   }
   if (cmd === 'send' || cmd === 'delay') {

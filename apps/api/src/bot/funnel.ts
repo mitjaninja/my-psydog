@@ -303,6 +303,7 @@ export async function selectBranch(
     await markRefSent(prisma, tgId, lead.refSentAt);
   }
   if (branch === 'NO_PSY') await joinWaitlist(prisma, tgId, lead.waitlistAt);
+  if (branch === 'PSYCHOLOGIST') await track(prisma, tgId, 'psy_application_started');
   return branchReplies(branch, lead.refCode, deps);
 }
 
@@ -336,7 +337,7 @@ export async function handleCallback(
       data: { [q.field]: option[1], ...(last ? { psyFormAt: new Date() } : {}) },
     });
     if (!last) return [psyQuestion(i + 1)];
-    await track(prisma, tgId, 'psy_form_submitted');
+    await track(prisma, tgId, 'psy_application_sent');
     return [
       { text: 'Заявка принята! Мы выберем психологов в пилот и ответим здесь, в этом чате.' },
     ];

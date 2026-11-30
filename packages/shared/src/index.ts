@@ -323,4 +323,21 @@ export interface SurveyAnswerResponse {
 export const MOOD_CARD_EVENTS = ['mood_card_opened', 'mood_card_shared'] as const;
 export const clientEventBody = z.object({ name: z.enum(MOOD_CARD_EVENTS) });
 
+// --- Пилот для психологов (шаг 23, Ф7). Тарифов и оплаты пока нет. ---
+export interface PsyPilotState {
+  inPilot: boolean;
+  /** Сколько клиентов можно в пилоте; null — без лимита (не в пилоте). */
+  clientLimit: number | null;
+  clients: number;
+  /** Последний день пилота 'YYYY-MM-DD' или null, если дата не задана. */
+  endsAt: string | null;
+  /** Дней до конца пилота, если осталось 7 или меньше; иначе null. */
+  endsInDays: number | null;
+  /** Экран «Добро пожаловать в пилот» уже показан. */
+  welcomed: boolean;
+}
+
+/** startapp кнопки «Открыть кабинет» в рассылке дня запуска для психологов из пилота. */
+export const PILOT_START = 'pilot';
+
 export * from './crisis.js';

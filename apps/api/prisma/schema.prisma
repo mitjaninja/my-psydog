@@ -48,13 +48,15 @@ model User {
 }
 
 model Psychologist {
-  id          String   @id @default(cuid())
-  userId      String   @unique
-  user        User     @relation(fields: [userId], references: [id])
-  displayName String
-  clients     Client[]
-  invites     Invite[]
-  createdAt   DateTime @default(now())
+  id              String    @id @default(cuid())
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id])
+  displayName     String
+  // Пилот (шаг 23, Ф7): экран «Добро пожаловать в пилот» показан
+  pilotWelcomedAt DateTime?
+  clients         Client[]
+  invites         Invite[]
+  createdAt       DateTime  @default(now())
 }
 
 model Client {

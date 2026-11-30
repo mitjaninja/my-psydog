@@ -8,10 +8,12 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { api } from '@/lib/api';
+import { api, ApiError } from '@/lib/api';
+import { PilotLimitNote, usePilot } from './Pilot';
 
 export function PsyInvite() {
   const [alias, setAlias] = useState('');
+  const pilot = usePilot();
   const create = useMutation({
     mutationFn: () =>
       api<CreateInviteResponse>('/invites', {
@@ -70,7 +72,11 @@ export function PsyInvite() {
           >
             Создать ссылку
           </Button>
-          {create.isError && <ErrorNote />}
+          {create.error instanceof ApiError && create.error.status === 409 ? (
+            <PilotLimitNote limit={pilot.data?.clientLimit ?? null} />
+          ) : (
+            create.isError && <ErrorNote />
+          )}
         </>
       )}
     </Screen>

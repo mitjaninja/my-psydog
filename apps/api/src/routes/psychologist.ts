@@ -17,10 +17,11 @@ import { decryptNote } from '../lib/notes.js';
 import { computeScales, SCALE_WINDOW_DAYS } from '../client/scales.js';
 import { toPracticeDto } from '../client/practices.js';
 import { activeAssignmentsWhere } from './client.js';
+import { pilotState, type PilotConfig } from '../pilot.js';
 
 export function registerPsychologistRoutes(
   app: FastifyInstance,
-  deps: { prisma: PrismaClient; notesKey: Buffer },
+  deps: { prisma: PrismaClient; notesKey: Buffer; pilot: PilotConfig },
 ) {
   const { prisma, notesKey } = deps;
 
@@ -33,6 +34,23 @@ export function registerPsychologistRoutes(
     if (!client) throw new HttpError(404, 'client_not_found');
     return client;
   }
+
+  // Ф7: пилотные условия и экраны «Добро пожаловать», «Пилот заканчивается»
+  app.get('/api/p/pilot', async (request) => {
+    const psychologist = await currentPsychologist(prisma, request);
+    return pilotState(prisma, psychologist, request.user.tgId, deps.pilot);
+  });
+
+  app.post('/api/p/pilot/welcomed', async (request) => {
+    const psychologist = await currentPsychologist(prisma, request);
+    if (!psychologist.pilotWelcomedAt) {
+      await prisma.psychologist.update({
+        where: { id: psychologist.id },
+        data: { pilotWelcomedAt: new Date() },
+      });
+    }
+    return { ok: true };
+  });
 
   app.get('/api/p/clients', async (request): Promise<PsyClientListItem[]> => {
     const psychologist = await currentPsychologist(prisma, request);

@@ -1,7 +1,7 @@
 // Шаг 19 (Ф6): день запуска. Каждого из листа ожидания ведём своей дорожкой, а не одной рассылкой.
 // Один раз каждому, порциями (лимиты Телеграма), отписавшимся (/stop) — ничего.
 import type { Lead, PrismaClient } from '@prisma/client';
-import { NO_PSY_START } from '@psydog/shared';
+import { NO_PSY_START, PILOT_START } from '@psydog/shared';
 import { PSY_MESSAGE, shareUrl, track, type BotReply } from './bot/funnel.js';
 
 export type LaunchSegment =
@@ -80,7 +80,9 @@ export function launchMessage(
     case 'PILOT_ACCEPTED':
       return {
         text: 'Добро пожаловать в пилот! Кабинет открыт. Начнём с первого клиента?',
-        buttons: [[{ text: 'Открыть кабинет', webApp: links.webAppUrl }]],
+        buttons: [
+          [{ text: 'Открыть кабинет', webApp: `${links.webAppUrl}?startapp=${PILOT_START}` }],
+        ],
       };
     case 'PILOT_QUEUED':
       return {
