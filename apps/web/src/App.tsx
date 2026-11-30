@@ -17,6 +17,7 @@ import { PsyAssign } from './pages/psychologist/Assign';
 import { CharacterDemo } from './pages/dev/CharacterDemo';
 import { GuestDone, GuestHello, GuestNext, GuestPractice } from './pages/guest/Guest';
 import { ShowPsy, ShowPsySent } from './pages/guest/ShowPsy';
+import { HowToChoose, NoPsy } from './pages/guest/NoPsy';
 import { PsyFromClient } from './pages/psychologist/FromClient';
 
 export function App() {
@@ -40,6 +41,8 @@ export function App() {
       <Route path="/show-psy" element={<ShowPsy />} />
       <Route path="/show-psy/sent" element={<ShowPsySent />} />
       <Route path="/from-client" element={<PsyFromClient />} />
+      <Route path="/no-psy" element={<NoPsy />} />
+      <Route path="/how-to-choose" element={<HowToChoose />} />
       <Route path="/p/clients" element={<PsyClients />} />
       <Route path="/p/invite" element={<PsyInvite />} />
       <Route path="/p/clients/:id" element={<PsyClientSummary />} />

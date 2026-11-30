@@ -188,6 +188,8 @@ model Lead {
   refSentAt   DateTime?
   refOpenedAt DateTime?
   refNudgedAt DateTime?
+  // Лист ожидания (шаг 18, Ф5): напишем, когда появятся новые психологи или режим без психолога
+  waitlistAt  DateTime?
   createdAt   DateTime     @default(now())
 }
 

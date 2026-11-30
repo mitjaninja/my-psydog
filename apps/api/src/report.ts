@@ -12,6 +12,8 @@ export interface MarketingReport {
   /** Выбор ветки за период: доля «есть психолог», «пока нет», «я психолог». */
   branches: Record<LeadBranch, number>;
   psyForms: number;
+  /** Встали в лист ожидания «без психолога» за период (Ф5). */
+  waitlist: number;
   crisisFromBot: number;
   psychologists: { total: number; fromClients: number; fromColleagues: number };
   clientsJoined: number;
@@ -29,7 +31,7 @@ export async function marketingReport(
   from = new Date(to.getTime() - 7 * DAY_MS),
 ): Promise<MarketingReport> {
   const period = { gte: from, lt: to };
-  const [starts, leads, branchEvents, psyForms, crisis, psychologists, clientsJoined] =
+  const [starts, leads, branchEvents, psyForms, crisis, psychologists, clientsJoined, waitlist] =
     await Promise.all([
       prisma.event.findMany({ where: { name: 'bot_start', createdAt: period } }),
       prisma.lead.findMany({ where: { createdAt: period }, select: { source: true } }),
@@ -41,6 +43,7 @@ export async function marketingReport(
         select: { user: { select: { tgId: true } } },
       }),
       prisma.client.count({ where: { createdAt: period } }),
+      prisma.lead.count({ where: { waitlistAt: period } }),
     ]);
 
   // Откуда пришли психологи — по первой метке их лида
@@ -64,6 +67,7 @@ export async function marketingReport(
     newLeadsBySource: count(leads.map((l) => l.source ?? 'direct')),
     branches,
     psyForms,
+    waitlist,
     crisisFromBot: crisis,
     psychologists: {
       total: psychologists.length,
@@ -95,6 +99,7 @@ export function formatReport(r: MarketingReport): string {
     `  есть психолог: ${r.branches.HAS_PSY} (${pct(r.branches.HAS_PSY, totalBranches)})`,
     `  пока нет: ${r.branches.NO_PSY} (${pct(r.branches.NO_PSY, totalBranches)})`,
     `  я психолог: ${r.branches.PSYCHOLOGIST} (${pct(r.branches.PSYCHOLOGIST, totalBranches)})`,
+    `Лист ожидания без психолога: ${r.waitlist}`,
     `Анкет психологов: ${r.psyForms}`,
     `«Мне очень плохо» из бота: ${r.crisisFromBot}`,
     '',

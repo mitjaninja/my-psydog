@@ -2,7 +2,7 @@
 // Логика отдельно от grammy: функции возвращают ответы-данные, их легко проверить в тестах.
 import { randomBytes } from 'node:crypto';
 import type { LeadBranch, Prisma, PrismaClient } from '@prisma/client';
-import { CRISIS_CONTACTS, EMERGENCY, GIFT_START } from '@psydog/shared';
+import { CRISIS_CONTACTS, EMERGENCY, GIFT_START, NO_PSY_START } from '@psydog/shared';
 import { DAY_MS } from '../lib/dates.js';
 
 export const CRISIS_LABEL = 'Мне очень плохо';
@@ -135,7 +135,8 @@ export function shareUrl(botUsername: string, refCode: string, text = PSY_MESSAG
   };
 }
 
-function branchReplies(branch: LeadBranch, refCode: string, botUsername: string): BotReply[] {
+function branchReplies(branch: LeadBranch, refCode: string, deps: FunnelDeps): BotReply[] {
+  const { botUsername } = deps;
   const change = [{ text: CHANGE_LABEL, data: 'br:change' }];
   if (branch === 'HAS_PSY') {
     const { link, share } = shareUrl(botUsername, refCode);
@@ -156,8 +157,13 @@ function branchReplies(branch: LeadBranch, refCode: string, botUsername: string)
       {
         text:
           'Это нормально. Я работаю вместе со специалистом, чтобы рядом всегда был кто-то живой.\n\n' +
-          'Записал тебя в лист ожидания - напишу, когда появятся новые психологи или режим без психолога.',
-        buttons: [change],
+          'Записал тебя в лист ожидания - напишу, когда появятся новые психологи или режим без психолога.\n\n' +
+          'А пока можно посмотреть, как выбрать психолога.',
+        // Ф5: экран «Психолога пока нет» в Mini App — «Как выбрать психолога» и лист ожидания
+        buttons: [
+          [{ text: 'Что можно сделать', webApp: `${deps.webAppUrl}?startapp=${NO_PSY_START}` }],
+          change,
+        ],
       },
     ];
   }
@@ -249,6 +255,23 @@ async function markRefSent(prisma: PrismaClient, tgId: bigint, refSentAt: Date |
   await track(prisma, tgId, 'client_ref_created');
 }
 
+/** Ф5: лист ожидания — «Пока нет» в боте или «Встать в лист ожидания» в Mini App. Один раз. */
+async function joinWaitlist(prisma: PrismaClient, tgId: bigint, waitlistAt: Date | null) {
+  if (waitlistAt) return;
+  await prisma.lead.update({ where: { tgId }, data: { waitlistAt: new Date() } });
+  await track(prisma, tgId, 'waitlist_joined_no_psy');
+}
+
+/** Ф5 из Mini App: ветка «Пока нет» и лист ожидания, без сообщений в чат. */
+export async function joinWaitlistFromApp(prisma: PrismaClient, tgId: bigint) {
+  const lead = await ensureLead(prisma, tgId);
+  if (lead.branch !== 'NO_PSY') {
+    await prisma.lead.update({ where: { tgId }, data: { branch: 'NO_PSY', branchAt: new Date() } });
+    await track(prisma, tgId, 'branch_selected', { branch: 'NO_PSY' });
+  }
+  await joinWaitlist(prisma, tgId, lead.waitlistAt);
+}
+
 /** Ветка без ответа бота: клиент сам отправил ссылку психологу из Mini App (Ф4). */
 export async function markSentToPsy(prisma: PrismaClient, tgId: bigint) {
   const lead = await ensureLead(prisma, tgId);
@@ -275,7 +298,8 @@ export async function selectBranch(
     await track(prisma, tgId, 'forward_to_psy_shown');
     await markRefSent(prisma, tgId, lead.refSentAt);
   }
-  return branchReplies(branch, lead.refCode, deps.botUsername);
+  if (branch === 'NO_PSY') await joinWaitlist(prisma, tgId, lead.waitlistAt);
+  return branchReplies(branch, lead.refCode, deps);
 }
 
 /** Нажатие inline-кнопки. Неизвестные данные — пустой ответ. */

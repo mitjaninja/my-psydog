@@ -174,8 +174,8 @@ export function GuestNext() {
   const guest = useGuest();
   const navigate = useNavigate();
   const [sentToChat, setSentToChat] = useState(false);
-  // «Есть психолог» — экран «Покажи Пушка психологу» (Ф4). Остальные пути продолжаются в чате
-  // с ботом (лист ожидания, анкета): Mini App закрываем, чтобы человек сразу увидел ответ.
+  // «Есть психолог» — «Покажи Пушка психологу» (Ф4), «Пока нет» — «Психолога пока нет» (Ф5).
+  // «Я психолог» продолжается анкетой в чате: Mini App закрываем, чтобы человек сразу её увидел.
   const choose = useMutation({
     mutationFn: (body: GuestBranchBody) =>
       api('/guest/branch', { method: 'POST', body: JSON.stringify(body) }),
@@ -183,8 +183,11 @@ export function GuestNext() {
       if (!closeApp()) setSentToChat(true);
     },
   });
-  const pick = (branch: GuestBranchBody['branch']) =>
-    branch === 'HAS_PSY' ? navigate('/show-psy') : choose.mutate({ branch });
+  const pick = (branch: GuestBranchBody['branch']) => {
+    if (branch === 'HAS_PSY') navigate('/show-psy');
+    else if (branch === 'NO_PSY') navigate('/no-psy');
+    else choose.mutate({ branch });
+  };
 
   return (
     <Screen>

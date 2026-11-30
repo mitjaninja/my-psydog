@@ -275,4 +275,18 @@ export interface PsyReferral {
   code: string;
 }
 
+// --- «Психолога пока нет» (шаг 18, Ф5) ---
+
+/** startapp кнопки «Что можно сделать» в ветке «Пока нет». */
+export const NO_PSY_START = 'nopsy';
+
+export interface NoPsyState {
+  /** Когда человек встал в лист ожидания (ISO), иначе null. */
+  waitlistAt: string | null;
+}
+
+/** События экранов Ф5, которые шлёт Mini App. */
+export const NO_PSY_EVENTS = ['no_psy_screen', 'guide_opened'] as const;
+export const noPsyEventBody = z.object({ name: z.enum(NO_PSY_EVENTS) });
+
 export * from './crisis.js';
