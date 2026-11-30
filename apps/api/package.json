@@ -10,6 +10,7 @@
     "prisma": "dotenv -e ../../.env -- prisma",
     "db:seed": "dotenv -e ../../.env -- prisma db seed",
     "report": "dotenv -e ../../.env -- tsx src/report-cli.ts",
+    "launch": "dotenv -e ../../.env -- tsx src/launch-cli.ts",
     "test": "dotenv -e ../../.env.test -- sh -c \"prisma migrate deploy >/dev/null && node --import tsx --test --test-concurrency=1 \\\"test/**/*.test.ts\\\"\""
   },
   "dependencies": {

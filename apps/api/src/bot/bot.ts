@@ -5,6 +5,7 @@ import {
   handleCallback,
   handleCrisis,
   handleStart,
+  handleStop,
   type BotReply,
   type FunnelDeps,
 } from './funnel.js';
@@ -50,6 +51,11 @@ export function createBot(
       return;
     }
     await send(ctx, await handleStart(funnel(ctx), BigInt(ctx.from.id), payload));
+  });
+
+  bot.command('stop', async (ctx) => {
+    if (!ctx.from) return;
+    await send(ctx, await handleStop(funnel(ctx), BigInt(ctx.from.id)));
   });
 
   bot.hears(CRISIS_LABEL, async (ctx) => {

@@ -165,32 +165,42 @@ enum LeadBranch {
   PSYCHOLOGIST // «Я психолог»
 }
 
+enum PilotStatus {
+  ACCEPTED // принят в пилот
+  QUEUED // мест пока нет, в очереди
+}
+
 // Человек, который написал боту. Только Telegram ID: без имени, телефона и диагнозов.
 // Написал боту сам — согласие на сообщения от бота, дата — createdAt.
 model Lead {
-  tgId        BigInt       @id
-  source      String? // первая метка — источник навсегда
-  sources     LeadSource[]
-  branch      LeadBranch?
-  branchAt    DateTime?
-  refCode     String       @unique // для ссылки психологу cl_<refCode>, имени не раскрывает
-  nudgedAt    DateTime? // единственное «Пушок всё ещё здесь» через сутки без ответа
+  tgId           BigInt       @id
+  source         String? // первая метка — источник навсегда
+  sources        LeadSource[]
+  branch         LeadBranch?
+  branchAt       DateTime?
+  refCode        String       @unique // для ссылки психологу cl_<refCode>, имени не раскрывает
+  nudgedAt       DateTime? // единственное «Пушок всё ещё здесь» через сутки без ответа
   // Анкета психолога в пилот (ответы кнопками)
-  psyMethod   String?
-  psyClients  String?
-  psyHomework String?
-  psyFormAt   DateTime?
+  psyMethod      String?
+  psyClients     String?
+  psyHomework    String?
+  psyFormAt      DateTime?
   // Подарочные практики (шаг 16, Ф3): до трёх, не чаще раза в неделю. Самих отметок не храним.
-  giftsUsed   Int          @default(0)
-  lastGiftAt  DateTime?
+  giftsUsed      Int          @default(0)
+  lastGiftAt     DateTime?
   // «Покажи психологу» (шаг 17, Ф4): ссылку cl_<refCode> показали клиенту, психолог её открыл,
   // через 7 дней без открытия — одно предложение напомнить
-  refSentAt   DateTime?
-  refOpenedAt DateTime?
-  refNudgedAt DateTime?
+  refSentAt      DateTime?
+  refOpenedAt    DateTime?
+  refNudgedAt    DateTime?
   // Лист ожидания (шаг 18, Ф5): напишем, когда появятся новые психологи или режим без психолога
-  waitlistAt  DateTime?
-  createdAt   DateTime     @default(now())
+  waitlistAt     DateTime?
+  // Запуск (шаг 19, Ф6): своё сообщение каждому — один раз; /stop — больше ничего не шлём
+  pilotStatus    PilotStatus? // для «Я психолог»: решение команды по заявке в пилот
+  unsubscribedAt DateTime?
+  launchSentAt   DateTime?
+  delayNoticeAt  DateTime?
+  createdAt      DateTime     @default(now())
 }
 
 // Все метки человека по порядку

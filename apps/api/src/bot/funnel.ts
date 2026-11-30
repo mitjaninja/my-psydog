@@ -194,6 +194,10 @@ export async function handleStart(
   const { prisma } = deps;
   const source = parseSource(payload);
   const lead = await ensureLead(prisma, tgId);
+  // Вернулся после /stop — снова можно писать
+  if (lead.unsubscribedAt) {
+    await prisma.lead.update({ where: { tgId }, data: { unsubscribedAt: null } });
+  }
   if (source) {
     await prisma.leadSource.create({ data: { tgId, label: source } });
     if (!lead.source) await prisma.lead.update({ where: { tgId }, data: { source } });
@@ -356,7 +360,12 @@ export async function runLeadNudges(
 ) {
   const { prisma } = deps;
   const leads = await prisma.lead.findMany({
-    where: { branch: null, nudgedAt: null, createdAt: { lte: new Date(now.getTime() - DAY_MS) } },
+    where: {
+      branch: null,
+      nudgedAt: null,
+      unsubscribedAt: null,
+      createdAt: { lte: new Date(now.getTime() - DAY_MS) },
+    },
   });
   const users = await prisma.user.findMany({
     // Гость в Mini App (Ф3) — ещё не «в приложении»: роль появляется с приглашением или кабинетом
@@ -402,6 +411,7 @@ export async function runRefNudges(
       branch: 'HAS_PSY',
       refOpenedAt: null,
       refNudgedAt: null,
+      unsubscribedAt: null,
       refSentAt: { lte: new Date(now.getTime() - REF_NUDGE_AFTER_MS) },
     },
   });
@@ -432,4 +442,16 @@ export async function runRefNudges(
     nudged.push(lead.tgId);
   }
   return nudged;
+}
+
+/** /stop: больше ничего не присылаем — ни напоминаний, ни рассылки запуска. /start возвращает. */
+export async function handleStop(deps: FunnelDeps, tgId: bigint): Promise<BotReply[]> {
+  await ensureLead(deps.prisma, tgId);
+  await deps.prisma.lead.update({ where: { tgId }, data: { unsubscribedAt: new Date() } });
+  await track(deps.prisma, tgId, 'unsubscribed');
+  return [
+    {
+      text: 'Хорошо, больше не буду писать первым. Если захочешь вернуться - просто нажми /start. Пушок будет рад.',
+    },
+  ];
 }
