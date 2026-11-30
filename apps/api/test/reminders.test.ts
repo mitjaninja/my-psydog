@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   decideReminder,
   PAUSE_PHRASE,
+  REMINDER_PHRASES,
   runReminders,
   type ReminderState,
 } from '../src/reminders.js';
@@ -107,7 +108,8 @@ test('напоминание приходит в выставленный час
   assert.equal(notifier.sent[0]!.tgId, 200n);
   assert.equal(notifier.sent[0]!.webAppUrl, 'https://app.example');
   assert.doesNotMatch(notifier.sent[0]!.text, /не забудь|пропустил|должен/i);
-  assert.match(notifier.sent[0]!.text, /Пушок/);
+  // Фраза выбирается случайно; «Пушок» склоняется («к Пушку»), поэтому сверяем со списком
+  assert.ok(REMINDER_PHRASES.includes(notifier.sent[0]!.text));
   assert.equal((await runReminders(deps, at('2026-10-12T17:45:00Z'))).length, 0);
   assert.equal(notifier.sent.length, 1);
 });
