@@ -23,7 +23,7 @@ const LABELS: Record<Mood, string> = {
 };
 
 /**
- * Персонаж Пушок. Картинки эмоций — WebP 640px и PNG из assets/pushok, вписаны в квадрат size×size.
+ * Персонаж Пушок. Картинки эмоций — WebP 1024px и PNG из assets/pushok, вписаны в квадрат size×size.
  * waving — для приветствия: Пушок поднимает лапки (13_celebration).
  */
 export function Character({
