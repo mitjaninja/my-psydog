@@ -319,4 +319,8 @@ export interface SurveyAnswerResponse {
   askQuote: boolean;
 }
 
+// --- Карточка настроения для сторис (шаг 22, Ф9) ---
+export const MOOD_CARD_EVENTS = ['mood_card_opened', 'mood_card_shared'] as const;
+export const clientEventBody = z.object({ name: z.enum(MOOD_CARD_EVENTS) });
+
 export * from './crisis.js';

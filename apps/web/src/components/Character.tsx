@@ -9,7 +9,7 @@ import './character.css';
 
 // Мягкое соответствие: без слёз и злости — Пушок отражает состояние, но не страдает.
 // Остальные эмоции набора лежат в assets/pushok на будущее.
-const IMAGES: Record<Mood, string> = {
+export const CHARACTER_IMAGES: Record<Mood, string> = {
   CALM: calm,
   JOYFUL: joy,
   HIDING: sleep,
@@ -40,7 +40,7 @@ export function Character({
 }) {
   return (
     <img
-      src={waving ? celebration : IMAGES[mood]}
+      src={waving ? celebration : CHARACTER_IMAGES[mood]}
       width={size}
       height={size}
       alt={LABELS[mood]}

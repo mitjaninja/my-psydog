@@ -7,11 +7,14 @@ import { Actions, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { randomDonePhrase } from '@/config/phrases';
+import { MoodShareButton } from '@/components/MoodShareButton';
+import { useClientHome } from '@/lib/client';
 
 export function Done() {
   const state = useLocation().state as CompletionResponse | null;
   const phrase = useMemo(randomDonePhrase, []);
   const [value, setValue] = useState(state?.scaleBefore ?? 0);
+  const home = useClientHome();
 
   // Шкала плавно растёт: сначала «до», через мгновение — «после»
   useEffect(() => {
@@ -32,6 +35,7 @@ export function Done() {
         </CardContent>
       </Card>
       <Actions>
+        {home.data && <MoodShareButton mood={home.data.mood} />}
         <Button asChild size="block">
           <Link to="/home">К Пушку</Link>
         </Button>

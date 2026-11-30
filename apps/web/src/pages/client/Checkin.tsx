@@ -13,6 +13,7 @@ import {
   type PracticeDto,
 } from '@psydog/shared';
 import { Character } from '@/components/Character';
+import { MoodShareButton } from '@/components/MoodShareButton';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
@@ -116,7 +117,11 @@ export function Checkin() {
         ) : (
           <Hint>Пока нечего предложить - загляни чуть позже.</Hint>
         )}
-        <Actions>{back}</Actions>
+        <Actions>
+          {/* Делиться — только не в трудный день и не в «испуган» (Ф9) */}
+          {!isHardDay && mood && <MoodShareButton mood={mood} />}
+          {back}
+        </Actions>
       </Screen>
     );
   }

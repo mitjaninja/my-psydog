@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type { Client, PrismaClient } from '@prisma/client';
 import {
   checkinBody,
+  clientEventBody,
   completionBody,
   settingsBody,
   type CheckinResponse,
@@ -19,6 +20,7 @@ import { computeScales, SCALE_WINDOW_DAYS } from '../client/scales.js';
 import { suggestPractice } from '../client/suggest.js';
 import { toPracticeDto } from '../client/practices.js';
 import { dueSurvey } from './survey.js';
+import { track } from '../bot/funnel.js';
 
 export interface ClientRouteDeps {
   prisma: PrismaClient;
@@ -168,6 +170,14 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
 
   const quoteConsent = async (clientId: string) =>
     (await prisma.survey.count({ where: { clientId, quoteConsent: true } })) > 0;
+
+  // Ф9: карточка настроения — только счётчики, без Telegram ID (что и кому — не знаем и не храним)
+  app.post('/api/client/events', async (request) => {
+    await currentClient(prisma, request);
+    const { name } = clientEventBody.parse(request.body);
+    await track(prisma, null, name);
+    return { ok: true };
+  });
 
   app.get('/api/client/settings', async (request): Promise<ClientSettings> => {
     const c = await currentClient(prisma, request);
