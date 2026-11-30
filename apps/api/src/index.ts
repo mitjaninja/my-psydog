@@ -1,13 +1,14 @@
 import cron from 'node-cron';
 import { buildApp } from './app.js';
 import { createBot, setupBotProfile } from './bot/bot.js';
+import { runLeadNudges } from './bot/funnel.js';
 import { loadConfig } from './config.js';
 import { prisma } from './db.js';
 import { logNotifier, telegramNotifier, type Notifier } from './notifier.js';
 import { runReminders } from './reminders.js';
 
 const config = loadConfig();
-const bot = config.botToken ? createBot(config.botToken, config.webAppUrl) : null;
+const bot = config.botToken ? createBot(config.botToken, config.webAppUrl, { prisma }) : null;
 const notifier: Notifier = bot
   ? telegramNotifier(bot.api, (e) => console.error('telegram send failed', e))
   : logNotifier((m) => console.log(m));
@@ -41,6 +42,9 @@ const reminders = cron.schedule('0 * * * *', () => {
   runReminders({ prisma, notifier, webAppUrl: config.webAppUrl })
     .then((sent) => sent.length && app.log.info({ sent: sent.length }, 'reminders sent'))
     .catch((e) => app.log.error(e, 'reminders failed'));
+  runLeadNudges({ prisma, send: (tgId, text) => notifier.send(tgId, text) })
+    .then((n) => n.length && app.log.info({ nudged: n.length }, 'bot nudges sent'))
+    .catch((e) => app.log.error(e, 'bot nudges failed'));
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

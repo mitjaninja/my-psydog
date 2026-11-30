@@ -3,7 +3,7 @@ import { Phone } from 'lucide-react';
 import { Actions, Hint, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { CRISIS_CONTACTS, EMERGENCY, type CrisisContact } from '@/config/crisis';
+import { CRISIS_CONTACTS, EMERGENCY, type CrisisContact } from '@psydog/shared';
 
 function Contact({ c, primary = false }: { c: CrisisContact; primary?: boolean }) {
   return (

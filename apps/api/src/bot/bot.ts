@@ -1,5 +1,13 @@
-import { Bot, InlineKeyboard } from 'grammy';
+import { Bot, InlineKeyboard, Keyboard, type Context } from 'grammy';
 import { OPEN_APP_LABEL } from '../notifier.js';
+import {
+  CRISIS_LABEL,
+  handleCallback,
+  handleCrisis,
+  handleStart,
+  type BotReply,
+  type FunnelDeps,
+} from './funnel.js';
 
 const INVITE_RE = /^inv_[A-Za-z0-9_-]{10}$/;
 
@@ -13,12 +21,58 @@ export function startReply(payload: string, webAppUrl: string) {
   return { text, keyboard: new InlineKeyboard().webApp(OPEN_APP_LABEL, url) };
 }
 
-export function createBot(token: string, webAppUrl: string) {
+// Постоянная кнопка под полем ввода — во всех ветках бота
+const crisisKeyboard = new Keyboard().text(CRISIS_LABEL).resized().persistent();
+
+function toMarkup(r: BotReply) {
+  if (r.buttons) {
+    return InlineKeyboard.from(
+      r.buttons.map((row) =>
+        row.map((b) =>
+          'url' in b ? InlineKeyboard.url(b.text, b.url) : InlineKeyboard.text(b.text, b.data),
+        ),
+      ),
+    );
+  }
+  return r.crisisKeyboard ? crisisKeyboard : undefined;
+}
+
+async function send(ctx: Context, replies: BotReply[]) {
+  for (const r of replies) {
+    const markup = toMarkup(r);
+    await ctx.reply(r.text, markup ? { reply_markup: markup } : {});
+  }
+}
+
+export function createBot(token: string, webAppUrl: string, deps: Omit<FunnelDeps, 'botUsername'>) {
   const bot = new Bot(token);
+  const funnel = (ctx: Context): FunnelDeps => ({ ...deps, botUsername: ctx.me.username });
 
   bot.command('start', async (ctx) => {
-    const { text, keyboard } = startReply(ctx.match.trim(), webAppUrl);
-    await ctx.reply(text, { reply_markup: keyboard });
+    const payload = ctx.match.trim();
+    // Приглашение от психолога — сразу в приложение, как раньше
+    if (INVITE_RE.test(payload) || !ctx.from) {
+      const { text, keyboard } = startReply(payload, webAppUrl);
+      await ctx.reply(text, { reply_markup: keyboard });
+      return;
+    }
+    await send(ctx, await handleStart(funnel(ctx), BigInt(ctx.from.id), payload));
+  });
+
+  bot.hears(CRISIS_LABEL, async (ctx) => {
+    if (!ctx.from) return;
+    await send(ctx, await handleCrisis(funnel(ctx), BigInt(ctx.from.id)));
+  });
+
+  bot.on('callback_query:data', async (ctx) => {
+    const data = ctx.callbackQuery.data;
+    // Показать выбор и убрать кнопки, чтобы ответ не отправили дважды
+    const pressed = ctx.callbackQuery.message?.reply_markup?.inline_keyboard
+      .flat()
+      .find((b) => 'callback_data' in b && b.callback_data === data);
+    await ctx.answerCallbackQuery(pressed ? { text: pressed.text } : {});
+    if (data !== 'br:change') await ctx.editMessageReplyMarkup().catch(() => undefined);
+    await send(ctx, await handleCallback(funnel(ctx), BigInt(ctx.from.id), data));
   });
 
   bot.catch((err) => console.error('bot error', err.error));
@@ -33,7 +87,8 @@ export const BOT_PROFILE = {
     'Привет! Я Пушок - маленький друг, о котором можно заботиться между встречами с психологом.\n\n' +
     'Раз в день я спрошу, как ты, и предложу небольшую практику на 2-10 минут. ' +
     'Пропускать можно - я всегда рад тебя видеть.\n\n' +
-    'Вход - по приглашению от психолога. Пушок не заменяет терапию и экстренную помощь.',
+    'Пушок живёт вместе с психологом. Если психолога пока нет - нажми «Старт», я подскажу, что можно сделать. ' +
+    'Пушок не заменяет терапию и экстренную помощь.',
   // В профиле бота и при пересылке ссылки на него
   shortDescription:
     'Короткие практики заботы о себе между встречами с психологом. Бережно и без чувства вины.',

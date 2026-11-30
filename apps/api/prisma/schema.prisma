@@ -155,3 +155,49 @@ model CrisisEvent {
   notified  Boolean  @default(false)
   createdAt DateTime @default(now())
 }
+
+// --- Шаг 15: бот до приложения (Ф1) и метки источника (Ф2) ---
+
+enum LeadBranch {
+  HAS_PSY // «Есть» психолог
+  NO_PSY // «Пока нет»
+  PSYCHOLOGIST // «Я психолог»
+}
+
+// Человек, который написал боту. Только Telegram ID: без имени, телефона и диагнозов.
+// Написал боту сам — согласие на сообщения от бота, дата — createdAt.
+model Lead {
+  tgId        BigInt       @id
+  source      String? // первая метка — источник навсегда
+  sources     LeadSource[]
+  branch      LeadBranch?
+  branchAt    DateTime?
+  refCode     String       @unique // для ссылки психологу cl_<refCode>, имени не раскрывает
+  nudgedAt    DateTime? // единственное «Пушок всё ещё здесь» через сутки без ответа
+  // Анкета психолога в пилот (ответы кнопками)
+  psyMethod   String?
+  psyClients  String?
+  psyHomework String?
+  psyFormAt   DateTime?
+  createdAt   DateTime     @default(now())
+}
+
+// Все метки человека по порядку
+model LeadSource {
+  id        String   @id @default(cuid())
+  tgId      BigInt
+  lead      Lead     @relation(fields: [tgId], references: [tgId])
+  label     String
+  createdAt DateTime @default(now())
+}
+
+// События для маркетингового отчёта: bot_start, branch_selected и т. д.
+model Event {
+  id        String   @id @default(cuid())
+  tgId      BigInt?
+  name      String
+  props     Json?
+  createdAt DateTime @default(now())
+
+  @@index([name, createdAt])
+}

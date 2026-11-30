@@ -1,0 +1,106 @@
+// Шаг 15 (Ф2): маркетинговый отчёт команде раз в неделю. Только счётчики — без Telegram ID и имён.
+import type { LeadBranch, PrismaClient } from '@prisma/client';
+import { DAY_MS } from './lib/dates.js';
+
+export interface MarketingReport {
+  from: Date;
+  to: Date;
+  /** Сколько раз нажали «Старт» по каждой метке (без метки — «direct»). */
+  startsBySource: Record<string, number>;
+  /** Новые люди в боте по первой метке. */
+  newLeadsBySource: Record<string, number>;
+  /** Выбор ветки за период: доля «есть психолог», «пока нет», «я психолог». */
+  branches: Record<LeadBranch, number>;
+  psyForms: number;
+  crisisFromBot: number;
+  psychologists: { total: number; fromClients: number; fromColleagues: number };
+  clientsJoined: number;
+}
+
+function count(items: string[]) {
+  const out: Record<string, number> = {};
+  for (const k of items) out[k] = (out[k] ?? 0) + 1;
+  return out;
+}
+
+export async function marketingReport(
+  prisma: PrismaClient,
+  to = new Date(),
+  from = new Date(to.getTime() - 7 * DAY_MS),
+): Promise<MarketingReport> {
+  const period = { gte: from, lt: to };
+  const [starts, leads, branchEvents, psyForms, crisis, psychologists, clientsJoined] =
+    await Promise.all([
+      prisma.event.findMany({ where: { name: 'bot_start', createdAt: period } }),
+      prisma.lead.findMany({ where: { createdAt: period }, select: { source: true } }),
+      prisma.event.findMany({ where: { name: 'branch_selected', createdAt: period } }),
+      prisma.event.count({ where: { name: 'psy_form_submitted', createdAt: period } }),
+      prisma.event.count({ where: { name: 'crisis_opened_from_bot', createdAt: period } }),
+      prisma.psychologist.findMany({
+        where: { createdAt: period },
+        select: { user: { select: { tgId: true } } },
+      }),
+      prisma.client.count({ where: { createdAt: period } }),
+    ]);
+
+  // Откуда пришли психологи — по первой метке их лида
+  const psyLeads = await prisma.lead.findMany({
+    where: { tgId: { in: psychologists.map((p) => p.user.tgId) } },
+    select: { source: true },
+  });
+
+  const sourceOf = (props: unknown) =>
+    (props as { source?: string | null } | null)?.source ?? 'direct';
+  const branches: Record<LeadBranch, number> = { HAS_PSY: 0, NO_PSY: 0, PSYCHOLOGIST: 0 };
+  for (const e of branchEvents) {
+    const b = (e.props as { branch?: LeadBranch } | null)?.branch;
+    if (b) branches[b] += 1;
+  }
+
+  return {
+    from,
+    to,
+    startsBySource: count(starts.map((e) => sourceOf(e.props))),
+    newLeadsBySource: count(leads.map((l) => l.source ?? 'direct')),
+    branches,
+    psyForms,
+    crisisFromBot: crisis,
+    psychologists: {
+      total: psychologists.length,
+      fromClients: psyLeads.filter((l) => l.source?.startsWith('cl_')).length,
+      fromColleagues: psyLeads.filter((l) => l.source?.startsWith('ref_')).length,
+    },
+    clientsJoined,
+  };
+}
+
+const pct = (n: number, total: number) => (total ? `${Math.round((n / total) * 100)}%` : '-');
+const day = (d: Date) => d.toISOString().slice(0, 10);
+
+export function formatReport(r: MarketingReport): string {
+  const lines = (rec: Record<string, number>) =>
+    Object.entries(rec)
+      .sort((a, b) => b[1] - a[1])
+      .map(([k, v]) => `  ${k}: ${v}`);
+  const totalBranches = r.branches.HAS_PSY + r.branches.NO_PSY + r.branches.PSYCHOLOGIST;
+  return [
+    `Пушок: отчёт за ${day(r.from)} - ${day(r.to)}`,
+    '',
+    'Старты бота по меткам:',
+    ...lines(r.startsBySource),
+    'Новые люди по первой метке:',
+    ...lines(r.newLeadsBySource),
+    '',
+    `Ветки (${totalBranches}):`,
+    `  есть психолог: ${r.branches.HAS_PSY} (${pct(r.branches.HAS_PSY, totalBranches)})`,
+    `  пока нет: ${r.branches.NO_PSY} (${pct(r.branches.NO_PSY, totalBranches)})`,
+    `  я психолог: ${r.branches.PSYCHOLOGIST} (${pct(r.branches.PSYCHOLOGIST, totalBranches)})`,
+    `Анкет психологов: ${r.psyForms}`,
+    `«Мне очень плохо» из бота: ${r.crisisFromBot}`,
+    '',
+    `Кабинетов психологов создано: ${r.psychologists.total}`,
+    `  от клиентов (cl_): ${r.psychologists.fromClients}`,
+    `  от коллег (ref_): ${r.psychologists.fromColleagues}`,
+    `Клиентов приняли приглашение: ${r.clientsJoined}`,
+  ].join('\n');
+}

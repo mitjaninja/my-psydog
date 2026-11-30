@@ -27,7 +27,7 @@ export function makeApp(notifier = fakeNotifier()) {
 /** Чистит все таблицы и заново кладёт практики. */
 export async function resetDb() {
   await prisma.$executeRawUnsafe(`
-    TRUNCATE "CrisisEvent", "Consent", "Completion", "Checkin", "Assignment",
+    TRUNCATE "Event", "LeadSource", "Lead", "CrisisEvent", "Consent", "Completion", "Checkin", "Assignment",
              "Invite", "Client", "Psychologist", "User", "Practice" CASCADE
   `);
   await seedPractices(prisma);
