@@ -30,13 +30,6 @@
   --input: color-mix(in oklab, var(--foreground) 16%, transparent);
   --ring: color-mix(in oklab, var(--primary) 60%, transparent);
   --radius: 0.75rem;
-
-  /* Персонаж — меняются здесь */
-  --character-body: #f7c59f;
-  --character-belly: #fde4cc;
-  --character-shade: #e8a97c;
-  --character-cheek: #f3a0a0;
-  --character-line: #4a3428;
 }
 
 @theme inline {

@@ -1,46 +1,31 @@
-/* Анимации персонажа. Цвета — CSS-переменные из index.css, их легко поменять. */
+/* Анимации персонажа: двигается вся картинка, эмоцию задаёт сам SVG. */
 
 .character {
-  overflow: visible;
-}
-
-.character .ch-figure,
-.character .ch-arm-wave {
-  transform-box: fill-box;
-}
-
-.character .ch-figure {
-  transform-origin: 50% 100%;
+  transform-origin: 50% 88%;
 }
 
 /* CALM — лёгкое «дыхание» */
-.character[data-mood='CALM'] .ch-figure {
+.character[data-mood='CALM'] {
   animation: ch-breathe 4s ease-in-out infinite;
 }
 
 /* JOYFUL — подпрыгивает */
-.character[data-mood='JOYFUL'] .ch-figure {
+.character[data-mood='JOYFUL'] {
   animation: ch-bounce 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
 }
-.character[data-mood='JOYFUL'] .ch-shadow {
-  transform-box: fill-box;
-  transform-origin: 50% 50%;
-  animation: ch-shadow 0.9s cubic-bezier(0.3, 0, 0.4, 1) infinite;
-}
 
-/* HIDING — прикрыл глаза, чуть покачивается */
-.character[data-mood='HIDING'] .ch-figure {
+/* HIDING — дремлет, чуть покачивается */
+.character[data-mood='HIDING'] {
   animation: ch-sway 3s ease-in-out infinite;
 }
 
 /* SCARED — сжался и дрожит */
-.character[data-mood='SCARED'] .ch-figure {
+.character[data-mood='SCARED'] {
   animation: ch-tremble 0.18s linear infinite;
 }
 
-/* Машет лапкой (онбординг) */
-.character .ch-arm-wave {
-  transform-origin: 15% 85%;
+/* Приветствие (онбординг) — покачивается из стороны в сторону */
+.character[data-waving] {
   animation: ch-wave 1.2s ease-in-out infinite;
 }
 
@@ -61,18 +46,6 @@
   }
   45% {
     transform: translateY(-14px) scale(0.98, 1.02);
-  }
-}
-
-@keyframes ch-shadow {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.35;
-  }
-  45% {
-    transform: scale(0.8);
-    opacity: 0.2;
   }
 }
 
@@ -102,21 +75,19 @@
 @keyframes ch-wave {
   0%,
   100% {
-    transform: rotate(0deg);
+    transform: rotate(-4deg);
   }
   50% {
-    transform: rotate(-35deg);
+    transform: rotate(4deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .character .ch-figure,
-  .character .ch-shadow,
-  .character .ch-arm-wave {
+  .character {
     animation: none !important;
   }
   /* Сжатость SCARED остаётся как поза, без дрожи */
-  .character[data-mood='SCARED'] .ch-figure {
+  .character[data-mood='SCARED'] {
     transform: scale(0.94, 0.9);
   }
 }
