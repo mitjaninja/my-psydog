@@ -1,17 +1,18 @@
 import type { Mood } from '@psydog/shared';
-import calm from '@/assets/pushok/04_calm.svg';
-import happy from '@/assets/pushok/01_happy.svg';
-import sleepy from '@/assets/pushok/11_sleepy.svg';
-import surprised from '@/assets/pushok/05_surprised.svg';
+import calm from '@/assets/pushok/04_calm.png';
+import joy from '@/assets/pushok/01_joy.png';
+import sleep from '@/assets/pushok/11_sleep.png';
+import surprise from '@/assets/pushok/05_surprise.png';
+import celebration from '@/assets/pushok/13_celebration.png';
 import './character.css';
 
 // Мягкое соответствие: без слёз и злости — Пушок отражает состояние, но не страдает.
 // Остальные эмоции набора лежат в assets/pushok на будущее.
 const IMAGES: Record<Mood, string> = {
   CALM: calm,
-  JOYFUL: happy,
-  HIDING: sleepy,
-  SCARED: surprised,
+  JOYFUL: joy,
+  HIDING: sleep,
+  SCARED: surprise,
 };
 
 const LABELS: Record<Mood, string> = {
@@ -22,8 +23,8 @@ const LABELS: Record<Mood, string> = {
 };
 
 /**
- * Персонаж Пушок. Картинки эмоций — SVG из assets/pushok.
- * waving — для приветствия: Пушок радуется и покачивается.
+ * Персонаж Пушок. Картинки эмоций — PNG из assets/pushok, вписаны в квадрат size×size.
+ * waving — для приветствия: Пушок поднимает лапки (13_celebration).
  */
 export function Character({
   mood = 'CALM',
@@ -38,12 +39,12 @@ export function Character({
 }) {
   return (
     <img
-      src={IMAGES[mood]}
+      src={waving ? celebration : IMAGES[mood]}
       width={size}
       height={size}
       alt={LABELS[mood]}
       draggable={false}
-      className={`character mx-auto block select-none ${className}`}
+      className={`character mx-auto block object-contain object-bottom select-none ${className}`}
       data-mood={mood}
       data-waving={waving || undefined}
     />
