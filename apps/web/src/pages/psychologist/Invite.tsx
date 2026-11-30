@@ -21,7 +21,7 @@ export function PsyInvite() {
   });
 
   function share(link: string) {
-    if (shareURL.isAvailable()) shareURL(link, 'Приглашение познакомиться с малышом');
+    if (shareURL.isAvailable()) shareURL(link, 'Приглашение познакомиться с Пушком');
     else void navigator.clipboard?.writeText(link);
   }
 

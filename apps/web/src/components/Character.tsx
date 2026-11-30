@@ -4,6 +4,7 @@ import joy from '@/assets/pushok/01_joy.webp';
 import sleep from '@/assets/pushok/11_sleep.png';
 import surprise from '@/assets/pushok/05_surprise.webp';
 import celebration from '@/assets/pushok/13_celebration.png';
+import { cn } from '@/lib/utils';
 import './character.css';
 
 // Мягкое соответствие: без слёз и злости — Пушок отражает состояние, но не страдает.
@@ -44,7 +45,7 @@ export function Character({
       height={size}
       alt={LABELS[mood]}
       draggable={false}
-      className={`character mx-auto block object-contain object-bottom select-none ${className}`}
+      className={cn('character mx-auto block object-contain object-bottom select-none', className)}
       data-mood={mood}
       data-waving={waving || undefined}
     />

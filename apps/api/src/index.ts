@@ -26,14 +26,14 @@ if (bot) {
       app.log.error(e, 'bot profile setup failed'),
     );
   } else {
-    app.log.warn('WEBAPP_URL must be https:// — menu button and web_app buttons will not work');
+    app.log.warn('WEBAPP_URL must be https:// - menu button and web_app buttons will not work');
   }
   // Long polling в том же процессе
   bot
     .start({ onStart: (me) => app.log.info(`bot @${me.username} started`) })
-    .catch((e) => app.log.error(e, 'bot stopped — API keeps working'));
+    .catch((e) => app.log.error(e, 'bot stopped - API keeps working'));
 } else {
-  app.log.warn('BOT_TOKEN is empty — bot is off, notifications go to the log');
+  app.log.warn('BOT_TOKEN is empty - bot is off, notifications go to the log');
 }
 
 // Раз в час, в начале часа

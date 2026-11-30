@@ -34,7 +34,7 @@ export function AcceptInvite() {
         <Card className="text-base">
           <CardContent>
             Похоже, ею уже воспользовались или прошло слишком много времени. Попроси у своего
-            психолога новую ссылку — малыш подождёт.
+            психолога новую ссылку - Пушок подождёт.
           </CardContent>
         </Card>
       </Screen>
@@ -42,7 +42,7 @@ export function AcceptInvite() {
   }
 
   return (
-    <Screen title="Тебя приглашают познакомиться с малышом">
+    <Screen title="Познакомься с Пушком">
       <Character mood="JOYFUL" size={150} />
       <Card className="text-base">
         <CardContent>

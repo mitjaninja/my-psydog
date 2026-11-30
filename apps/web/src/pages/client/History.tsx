@@ -1,8 +1,10 @@
 import { useQuery } from '@tanstack/react-query';
 import { Eye } from 'lucide-react';
-import { NEEDS, type HistoryDay } from '@psydog/shared';
+import type { HistoryDay } from '@psydog/shared';
 import { ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Badge } from '@/components/ui/badge';
+import { NeedTag } from '@/components/NeedTag';
+import { NoteQuote } from '@/components/NoteQuote';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { formatDay } from '@/lib/format';
@@ -19,7 +21,7 @@ export function History() {
     <Screen title="Что мы уже сделали" tabs="client">
       {!history.data && <ErrorNote />}
       {history.data?.length === 0 && (
-        <Hint>Здесь будут практики, которые ты сделаешь для малыша.</Hint>
+        <Hint>Здесь будут практики, которые ты сделаешь для Пушка.</Hint>
       )}
       {history.data?.map((day) => (
         <section key={day.date} className="flex flex-col gap-2">
@@ -29,7 +31,7 @@ export function History() {
               <CardHeader>
                 <CardTitle>{item.title}</CardTitle>
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">{NEEDS[item.need].short}</Badge>
+                  <NeedTag need={item.need} />
                   {item.note && item.shareNote && (
                     <Badge variant="outline">
                       <Eye />
@@ -39,7 +41,9 @@ export function History() {
                 </div>
               </CardHeader>
               {item.note && (
-                <CardContent className="text-base whitespace-pre-line">{item.note}</CardContent>
+                <CardContent>
+                  <NoteQuote>{item.note}</NoteQuote>
+                </CardContent>
               )}
             </Card>
           ))}

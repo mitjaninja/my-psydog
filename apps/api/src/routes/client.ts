@@ -50,7 +50,7 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
 
   app.get('/api/client/home', async (request): Promise<ClientHomeResponse> => {
     const client = await currentClient(prisma, request);
-    const [checkin, needs, assignments] = await Promise.all([
+    const [checkin, needs, assignments, lastCompletion] = await Promise.all([
       prisma.checkin.findUnique({
         where: { clientId_date: { clientId: client.id, date: localDate(client.timezone) } },
       }),
@@ -60,11 +60,24 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
         include: { practice: true },
         orderBy: { activeFrom: 'desc' },
       }),
+      prisma.completion.findFirst({
+        where: { clientId: client.id },
+        orderBy: { completedAt: 'desc' },
+        select: { completedAt: true },
+      }),
     ]);
+    const today = localDateString(client.timezone);
+    const togetherSince = localDateString(client.timezone, client.onboardedAt ?? client.createdAt);
     return {
       // Без чек-ина сегодня — всегда спокойный: отсутствие активности не грустит
       mood: checkin?.mood ?? 'CALM',
       checkedInToday: Boolean(checkin),
+      practicedToday: lastCompletion
+        ? localDateString(client.timezone, lastCompletion.completedAt) === today
+        : false,
+      togetherSince,
+      // Дни вместе считаются с знакомства и не сбрасываются от пропусков
+      daysTogether: Math.round((Date.parse(today) - Date.parse(togetherSince)) / DAY_MS) + 1,
       scales: computeScales(needs),
       assignments: assignments.map((a) => ({ id: a.id, practice: toPracticeDto(a.practice) })),
     };

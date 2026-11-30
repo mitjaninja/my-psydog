@@ -15,6 +15,9 @@ import { cn } from '@/lib/utils';
 
 const STEPS = 5;
 
+// Заголовки всех шагов одной высоты (до трёх строк) — между шагами ничего не прыгает
+const ONB_TITLE = 'block h-[132px] text-[44px] leading-none font-bold tracking-tight';
+
 export function Onboarding() {
   const [step, setStep] = useState(0);
   const [dataProcessing, setDataProcessing] = useState(false);
@@ -56,15 +59,15 @@ export function Onboarding() {
       {step === 0 && (
         <>
           <Character mood="JOYFUL" waving size={180} />
-          <h1 className="text-center text-2xl font-semibold">Привет. Это Пушок, твой малыш</h1>
+          <h1 className={ONB_TITLE}>Привет. Это Пушок, твой компаньон</h1>
           <p className="text-center text-base">Он немного похож на тебя в детстве.</p>
         </>
       )}
 
       {step === 1 && (
         <>
-          <h1 className="text-2xl font-semibold">Что нужно малышу</h1>
-          <Hint>У каждого из нас есть пять базовых потребностей. У малыша — тоже.</Hint>
+          <h1 className={ONB_TITLE}>Что нужно Пушку</h1>
+          <Hint>У каждого из нас есть пять базовых потребностей. У Пушка - тоже.</Hint>
           {NEED_IDS.map((id) => (
             <Card
               key={id}
@@ -84,15 +87,15 @@ export function Onboarding() {
       {step === 2 && (
         <>
           <Character mood="CALM" size={140} />
-          <h1 className="text-2xl font-semibold">Как это работает</h1>
+          <h1 className={ONB_TITLE}>Как это работает</h1>
           <Card className="text-base">
             <CardContent>
-              Раз в день мы спросим, как малыш, и предложим одну небольшую практику — на 2–10 минут.
+              Раз в день мы спросим, как Пушок, и предложим одну небольшую практику - на 2-10 минут.
             </CardContent>
           </Card>
           <Card className="text-base">
             <CardContent>
-              Пропускать можно. Малыш всегда рад тебя видеть — даже после долгой паузы.
+              Пропускать можно. Пушок всегда рад тебя видеть - даже после долгой паузы.
             </CardContent>
           </Card>
         </>
@@ -100,7 +103,7 @@ export function Onboarding() {
 
       {step === 3 && (
         <>
-          <h1 className="text-2xl font-semibold">Немного о данных</h1>
+          <h1 className={ONB_TITLE}>Немного о данных</h1>
           <CheckboxRow
             checked={dataProcessing}
             onChange={setDataProcessing}
@@ -130,7 +133,7 @@ export function Onboarding() {
         <>
           <Character mood="JOYFUL" size={120} />
           <div className="flex flex-col gap-2">
-            <Label htmlFor="reminder" className="text-lg">
+            <Label htmlFor="reminder" className={ONB_TITLE}>
               Когда напоминать о Пушке?
             </Label>
             <ReminderPicker id="reminder" value={reminderHour} onChange={setReminderHour} />
@@ -148,7 +151,7 @@ export function Onboarding() {
           </Button>
         ) : (
           <Button size="block" disabled={finish.isPending} onClick={() => finish.mutate()}>
-            Познакомиться с малышом
+            Познакомиться с Пушком
           </Button>
         )}
         {finish.isError && <ErrorNote />}

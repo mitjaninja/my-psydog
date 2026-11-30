@@ -17,6 +17,7 @@ import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChoiceCard } from '@/components/ChoiceCard';
 import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
 import { Badge } from '@/components/ui/badge';
+import { NeedTag } from '@/components/NeedTag';
 import { Button } from '@/components/ui/button';
 import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
@@ -35,7 +36,7 @@ function PracticeCard({ p }: { p: PracticeDto }) {
         <CardTitle className="text-lg">{p.title}</CardTitle>
         <CardDescription className="text-base text-card-foreground">{p.summary}</CardDescription>
         <div className="mt-1 flex gap-2">
-          <Badge variant="secondary">{NEEDS[p.need].short}</Badge>
+          <NeedTag need={p.need} />
           <Badge variant="outline">{p.durationMin} мин</Badge>
         </div>
       </CardHeader>
@@ -113,7 +114,7 @@ export function Checkin() {
             )}
           </>
         ) : (
-          <Hint>Пока нечего предложить — загляни чуть позже.</Hint>
+          <Hint>Пока нечего предложить - загляни чуть позже.</Hint>
         )}
         <Actions>{back}</Actions>
       </Screen>
@@ -159,7 +160,7 @@ export function Checkin() {
           </ChoiceCard>
         ))}
       </div>
-      <Hint>Можно не выбирать — тогда предложим что-нибудь на твой вкус.</Hint>
+      <Hint>Можно не выбирать - тогда предложим что-нибудь на твой вкус.</Hint>
       <Actions>
         <Button size="block" disabled={submit.isPending} onClick={() => submit.mutate()}>
           Готово

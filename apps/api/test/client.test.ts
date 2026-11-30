@@ -23,6 +23,27 @@ test('главный экран без чек-ина: CALM, шкалы по ну
   assert.deepEqual(Object.values(home.scales), [0, 0, 0, 0, 0]);
 });
 
+test('дни вместе считаются с знакомства и не сбрасываются от пропусков', async () => {
+  let home = (await app.inject({ url: '/api/client/home', headers: C })).json();
+  assert.equal(home.daysTogether, 1);
+  assert.equal(home.practicedToday, false);
+
+  // Знакомство 10 дней назад, практик всё это время не было — дни всё равно идут
+  const client = await prisma.client.findFirstOrThrow();
+  await prisma.client.update({
+    where: { id: client.id },
+    data: { onboardedAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000) },
+  });
+  home = (await app.inject({ url: '/api/client/home', headers: C })).json();
+  assert.equal(home.daysTogether, 11);
+  assert.match(home.togetherSince, /^\d{4}-\d{2}-\d{2}$/);
+
+  await post('/api/client/completions', { practiceId: 'say-no', shareNote: false });
+  home = (await app.inject({ url: '/api/client/home', headers: C })).json();
+  assert.equal(home.practicedToday, true);
+  assert.equal(home.daysTogether, 11);
+});
+
 test('полный цикл: чек-ин → практика → завершение, шкала растёт', async () => {
   const checkin = await post('/api/client/checkin', {
     mood: 'JOYFUL',

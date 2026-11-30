@@ -12,6 +12,8 @@ import {
 import { NeedScales } from '@/components/NeedScales';
 import { Actions, ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Badge } from '@/components/ui/badge';
+import { NeedTag } from '@/components/NeedTag';
+import { NoteQuote } from '@/components/NoteQuote';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
@@ -74,9 +76,9 @@ export function PsyClientSummary() {
           {s.completions.length > 0 && (
             <div className="mt-1 flex flex-wrap gap-1.5">
               {NEED_IDS.filter((n) => s.completionsByNeed[n] > 0).map((n) => (
-                <Badge key={n} variant="secondary" className="bg-background">
+                <NeedTag key={n} need={n}>
                   {NEEDS[n].short} · {s.completionsByNeed[n]}
-                </Badge>
+                </NeedTag>
               ))}
             </div>
           )}
@@ -126,10 +128,11 @@ export function PsyClientSummary() {
             {s.sharedNotes.map((n, i) => (
               <div key={n.completionId} className="flex flex-col gap-1">
                 {i > 0 && <Separator className="mb-2" />}
-                <p className="text-sm text-muted-foreground">
-                  {n.title} · {formatDate(n.completedAt, tz)}
-                </p>
-                <p className="whitespace-pre-line">{n.note}</p>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-lg font-medium">{n.title}</span>
+                  <Badge>{formatDate(n.completedAt, tz)}</Badge>
+                </div>
+                <NoteQuote>{n.note}</NoteQuote>
               </div>
             ))}
           </CardContent>

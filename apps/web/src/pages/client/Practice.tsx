@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { NEEDS, type CompletionBody, type CompletionResponse } from '@psydog/shared';
+import type { CompletionBody, CompletionResponse } from '@psydog/shared';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { PracticeInput } from '@/components/PracticeInput';
 import { Actions, ErrorNote, Loading, Screen } from '@/components/layout';
 import { Badge } from '@/components/ui/badge';
+import { NeedTag } from '@/components/NeedTag';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
@@ -54,7 +55,7 @@ export function Practice() {
   return (
     <Screen title={p.title}>
       <div className="flex gap-2">
-        <Badge variant="secondary">{NEEDS[p.need].short}</Badge>
+        <NeedTag need={p.need} />
         <Badge variant="outline">{p.durationMin} мин</Badge>
       </div>
       <p className="text-base">{p.summary}</p>
