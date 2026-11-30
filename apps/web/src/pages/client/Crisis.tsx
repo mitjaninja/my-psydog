@@ -41,7 +41,7 @@ export function Crisis() {
       <Hint>Это приложение не заменяет терапию и экстренную помощь.</Hint>
       <Actions>
         <Button asChild size="block" variant="secondary">
-          <Link to="/home">Вернуться к малышу</Link>
+          <Link to="/home">Вернуться к Пушку</Link>
         </Button>
       </Actions>
     </Screen>

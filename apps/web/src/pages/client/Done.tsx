@@ -33,7 +33,7 @@ export function Done() {
       </Card>
       <Actions>
         <Button asChild size="block">
-          <Link to="/home">К малышу</Link>
+          <Link to="/home">К Пушку</Link>
         </Button>
       </Actions>
     </Screen>

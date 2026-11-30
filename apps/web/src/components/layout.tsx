@@ -1,20 +1,27 @@
 import type { ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TabBar } from '@/components/TabBar';
 import { cn } from '@/lib/utils';
 
 export function Screen({
   children,
   title,
   className,
+  tabs,
 }: {
   children: ReactNode;
   title?: ReactNode;
   className?: string;
+  /** Нижний таббар роли — на главных экранах клиента и психолога */
+  tabs?: 'client' | 'psy';
 }) {
   return (
-    <main className={cn('mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-4 py-6', className)}>
-      {title && <h1 className="text-2xl leading-tight font-semibold">{title}</h1>}
+    <main
+      className={cn('mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-5 pb-7', className)}
+    >
+      {title && <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">{title}</h1>}
       {children}
+      {tabs && <TabBar role={tabs} />}
     </main>
   );
 }

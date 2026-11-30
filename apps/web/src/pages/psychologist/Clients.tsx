@@ -19,7 +19,7 @@ export function PsyClients() {
   if (clients.isPending) return <Loading />;
 
   return (
-    <Screen title="Мои клиенты">
+    <Screen title="Мои клиенты" tabs="psy">
       {me.data?.psychologist && <Hint>{me.data.psychologist.displayName}</Hint>}
       {!clients.data && <ErrorNote />}
       {clients.data?.length === 0 && (

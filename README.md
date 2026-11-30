@@ -4,6 +4,7 @@ Telegram Mini App «Пушок»: клиент психолога выполня
 
 - Технический спек (порядок сборки по шагам): [SPEC.md](SPEC.md)
 - PRD: https://claude.ai/artifact/DUSmK8seJ3ZQ8Z49fpvw9f
+- Дизайн (канвас Claude Design): https://claude.ai/artifact/8jbzMf68cf81Awz1JM64sS
 
 ## Локальный запуск
 

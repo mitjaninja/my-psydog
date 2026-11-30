@@ -1,6 +1,6 @@
 import { Link, useNavigate } from 'react-router-dom';
 import { CHARACTER_NAME } from '@psydog/shared';
-import { ChevronRight, History as HistoryIcon, Settings as SettingsIcon } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Character } from '@/components/Character';
 import { CrisisButton } from '@/components/CrisisButton';
 import { NeedScales } from '@/components/NeedScales';
@@ -24,15 +24,8 @@ export function ClientHome() {
   const { mood, checkedInToday, scales, assignments } = home.data;
 
   return (
-    <Screen>
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">{CHARACTER_NAME}</h1>
-        <Button variant="ghost" size="icon-lg" asChild>
-          <Link to="/settings" aria-label="Настройки">
-            <SettingsIcon />
-          </Link>
-        </Button>
-      </div>
+    <Screen tabs="client">
+      <h1 className="mt-2 text-[56px] leading-none font-bold tracking-tight">{CHARACTER_NAME}</h1>
       <Character mood={mood} size={190} />
       <Button size="block" onClick={() => navigate('/checkin')}>
         {checkedInToday ? `Как ${CHARACTER_NAME} сейчас?` : `Как ${CHARACTER_NAME} сегодня?`}
@@ -70,16 +63,8 @@ export function ClientHome() {
         </Card>
       )}
 
-      <Button asChild variant="ghost" size="block" className="text-muted-foreground">
-        <Link to="/history">
-          <HistoryIcon />
-          Что мы уже сделали
-        </Link>
-      </Button>
       <Hint>Это приложение не заменяет терапию и экстренную помощь.</Hint>
-      <div className="mt-auto">
-        <CrisisButton />
-      </div>
+      <CrisisButton />
     </Screen>
   );
 }

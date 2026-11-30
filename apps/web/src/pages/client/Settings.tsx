@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ClientSettings, SettingsBody } from '@psydog/shared';
 import { ReminderPicker } from '@/components/ReminderPicker';
-import { Actions, ErrorNote, Loading, Screen } from '@/components/layout';
+import { ErrorNote, Loading, Screen } from '@/components/layout';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -64,7 +64,7 @@ export function Settings() {
   if (settings.isPending) return <Loading />;
 
   return (
-    <Screen title="Настройки">
+    <Screen title="Настройки" tabs="client">
       <Card>
         <CardContent className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
@@ -115,12 +115,6 @@ export function Settings() {
           </CardContent>
         )}
       </Card>
-
-      <Actions>
-        <Button asChild variant="ghost" size="block" className="text-muted-foreground">
-          <Link to="/home">Вернуться к малышу</Link>
-        </Button>
-      </Actions>
     </Screen>
   );
 }

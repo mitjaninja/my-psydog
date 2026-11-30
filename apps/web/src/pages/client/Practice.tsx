@@ -37,7 +37,7 @@ export function Practice() {
 
   const back = (
     <Button asChild variant="ghost" size="block" className="text-muted-foreground">
-      <Link to="/home">Вернуться к малышу</Link>
+      <Link to="/home">Вернуться к Пушку</Link>
     </Button>
   );
 

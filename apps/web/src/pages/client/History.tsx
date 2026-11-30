@@ -1,10 +1,8 @@
-import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Eye } from 'lucide-react';
 import { NEEDS, type HistoryDay } from '@psydog/shared';
-import { Actions, ErrorNote, Hint, Loading, Screen } from '@/components/layout';
+import { ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { formatDay } from '@/lib/format';
@@ -18,7 +16,7 @@ export function History() {
   if (history.isPending) return <Loading />;
 
   return (
-    <Screen title="Что мы уже сделали">
+    <Screen title="Что мы уже сделали" tabs="client">
       {!history.data && <ErrorNote />}
       {history.data?.length === 0 && (
         <Hint>Здесь будут практики, которые ты сделаешь для малыша.</Hint>
@@ -47,11 +45,6 @@ export function History() {
           ))}
         </section>
       ))}
-      <Actions>
-        <Button asChild variant="ghost" size="block" className="text-muted-foreground">
-          <Link to="/home">Вернуться к малышу</Link>
-        </Button>
-      </Actions>
     </Screen>
   );
 }

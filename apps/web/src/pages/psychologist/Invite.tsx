@@ -1,10 +1,9 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import { shareURL } from '@telegram-apps/sdk-react';
 import { Share2 } from 'lucide-react';
 import type { CreateInviteResponse } from '@psydog/shared';
-import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
+import { ErrorNote, Hint, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -27,7 +26,7 @@ export function PsyInvite() {
   }
 
   return (
-    <Screen title="Пригласить клиента">
+    <Screen title="Пригласить клиента" tabs="psy">
       {create.data ? (
         <>
           <Card>
@@ -74,11 +73,6 @@ export function PsyInvite() {
           {create.isError && <ErrorNote />}
         </>
       )}
-      <Actions>
-        <Button asChild variant="ghost" size="block" className="text-muted-foreground">
-          <Link to="/p/clients">К списку клиентов</Link>
-        </Button>
-      </Actions>
     </Screen>
   );
 }

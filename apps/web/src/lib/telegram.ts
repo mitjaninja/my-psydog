@@ -1,28 +1,20 @@
-import {
-  init,
-  isTMA,
-  miniApp,
-  retrieveRawInitData,
-  themeParams,
-  viewport,
-} from '@telegram-apps/sdk-react';
+import { init, isTMA, miniApp, retrieveRawInitData, viewport } from '@telegram-apps/sdk-react';
 
 let rawInitData: string | undefined;
 
 /**
- * Инициализирует SDK внутри Telegram: тема → CSS-переменные --tg-theme-*,
+ * Инициализирует SDK внутри Telegram: цвета шапки и фона под палитру Пушка,
  * ready() и раскрытие на весь экран. В обычном браузере ничего не делает.
  */
 export function initTelegram(): boolean {
   if (!isTMA()) return false;
 
   init();
-  themeParams.mountSync.ifAvailable();
-  themeParams.bindCssVars.ifAvailable();
-  // dark:-варианты shadcn-компонентов — по теме Telegram
-  if (themeParams.isDark()) document.documentElement.classList.add('dark');
   miniApp.mountSync.ifAvailable();
   miniApp.bindCssVars.ifAvailable();
+  // Приложение всегда в светлой палитре Пушка — красим шапку и фон Telegram в неё
+  miniApp.setHeaderColor.ifAvailable('#dcebfb');
+  miniApp.setBackgroundColor.ifAvailable('#dcebfb');
   miniApp.ready.ifAvailable();
 
   const [mounted, mounting] = viewport.mount.ifAvailable();

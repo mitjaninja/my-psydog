@@ -45,7 +45,7 @@ export function PsyClientSummary() {
   const tz = s.client.timezone;
 
   return (
-    <Screen title={s.client.alias}>
+    <Screen title={s.client.alias} tabs="psy">
       {!s.client.onboarded && <Hint>Клиент принял приглашение, знакомство ещё не завершено.</Hint>}
 
       <Tabs value={String(days)} onValueChange={(v) => setDays(Number(v) as SummaryPeriod)}>
