@@ -1,4 +1,4 @@
-import { Bot, InlineKeyboard, Keyboard, type Context } from 'grammy';
+import { Bot, InlineKeyboard, type Context } from 'grammy';
 import { OPEN_APP_LABEL } from '../notifier.js';
 import {
   CRISIS_LABEL,
@@ -8,6 +8,7 @@ import {
   type BotReply,
   type FunnelDeps,
 } from './funnel.js';
+import { toMarkup } from './markup.js';
 
 const INVITE_RE = /^inv_[A-Za-z0-9_-]{10}$/;
 
@@ -21,22 +22,6 @@ export function startReply(payload: string, webAppUrl: string) {
   return { text, keyboard: new InlineKeyboard().webApp(OPEN_APP_LABEL, url) };
 }
 
-// Постоянная кнопка под полем ввода — во всех ветках бота
-const crisisKeyboard = new Keyboard().text(CRISIS_LABEL).resized().persistent();
-
-function toMarkup(r: BotReply) {
-  if (r.buttons) {
-    return InlineKeyboard.from(
-      r.buttons.map((row) =>
-        row.map((b) =>
-          'url' in b ? InlineKeyboard.url(b.text, b.url) : InlineKeyboard.text(b.text, b.data),
-        ),
-      ),
-    );
-  }
-  return r.crisisKeyboard ? crisisKeyboard : undefined;
-}
-
 async function send(ctx: Context, replies: BotReply[]) {
   for (const r of replies) {
     const markup = toMarkup(r);
@@ -44,9 +29,17 @@ async function send(ctx: Context, replies: BotReply[]) {
   }
 }
 
-export function createBot(token: string, webAppUrl: string, deps: Omit<FunnelDeps, 'botUsername'>) {
+export function createBot(
+  token: string,
+  webAppUrl: string,
+  deps: Omit<FunnelDeps, 'botUsername' | 'webAppUrl'>,
+) {
   const bot = new Bot(token);
-  const funnel = (ctx: Context): FunnelDeps => ({ ...deps, botUsername: ctx.me.username });
+  const funnel = (ctx: Context): FunnelDeps => ({
+    ...deps,
+    botUsername: ctx.me.username,
+    webAppUrl,
+  });
 
   bot.command('start', async (ctx) => {
     const payload = ctx.match.trim();

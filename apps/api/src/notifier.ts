@@ -1,4 +1,6 @@
 import { Api, InlineKeyboard } from 'grammy';
+import type { BotReply } from './bot/funnel.js';
+import { toMarkup } from './bot/markup.js';
 
 export interface SendOptions {
   /** Добавить кнопку, открывающую Mini App. */
@@ -8,6 +10,8 @@ export interface SendOptions {
 /** Отправка сообщений пользователям в Telegram. В тестах — фейк. */
 export interface Notifier {
   send(tgId: bigint, text: string, opts?: SendOptions): Promise<boolean>;
+  /** Сообщения воронки бота с кнопками (Ф3: путь, выбранный в Mini App, продолжается в чате). */
+  reply(tgId: bigint, replies: BotReply[]): Promise<boolean>;
 }
 
 export const OPEN_APP_LABEL = 'К Пушку';
@@ -28,6 +32,18 @@ export function telegramNotifier(api: Api, log: (e: unknown) => void): Notifier 
         return false;
       }
     },
+    async reply(tgId, replies) {
+      try {
+        for (const r of replies) {
+          const markup = toMarkup(r);
+          await api.sendMessage(Number(tgId), r.text, markup ? { reply_markup: markup } : {});
+        }
+        return true;
+      } catch (err) {
+        log(err);
+        return false;
+      }
+    },
   };
 }
 
@@ -36,6 +52,10 @@ export function logNotifier(log: (msg: string) => void): Notifier {
   return {
     async send(tgId, text) {
       log(`[notify ${tgId}] ${text}`);
+      return true;
+    },
+    async reply(tgId, replies) {
+      for (const r of replies) log(`[bot ${tgId}] ${r.text}`);
       return true;
     },
   };

@@ -2,14 +2,15 @@
 // Логика отдельно от grammy: функции возвращают ответы-данные, их легко проверить в тестах.
 import { randomBytes } from 'node:crypto';
 import type { LeadBranch, Prisma, PrismaClient } from '@prisma/client';
-import { CRISIS_CONTACTS, EMERGENCY } from '@psydog/shared';
+import { CRISIS_CONTACTS, EMERGENCY, GIFT_START } from '@psydog/shared';
 import { DAY_MS } from '../lib/dates.js';
 
 export const CRISIS_LABEL = 'Мне очень плохо';
 export const CHANGE_LABEL = 'Изменить ответ';
 
-/** Кнопка ответа: callback (data) или ссылка (url). */
-export type BotButton = { text: string; data: string } | { text: string; url: string };
+/** Кнопка ответа: callback (data), ссылка (url) или Mini App (webApp). */
+export type BotButton =
+  { text: string; data: string } | { text: string; url: string } | { text: string; webApp: string };
 
 export interface BotReply {
   text: string;
@@ -22,6 +23,7 @@ export interface BotReply {
 export interface FunnelDeps {
   prisma: PrismaClient;
   botUsername: string;
+  webAppUrl: string;
 }
 
 // --- Метки источника (Ф2) ---
@@ -169,7 +171,7 @@ function branchReplies(branch: LeadBranch, refCode: string, botUsername: string)
 
 // --- Обработчики ---
 
-async function ensureLead(prisma: PrismaClient, tgId: bigint) {
+export async function ensureLead(prisma: PrismaClient, tgId: bigint) {
   return prisma.lead.upsert({
     where: { tgId },
     create: { tgId, refCode: randomBytes(4).toString('hex') },
@@ -196,6 +198,11 @@ export async function handleStart(
     text: 'Привет! Я Пушок. Спасибо, что заглянул(а).',
     crisisKeyboard: true,
   };
+  // Ф3: одна маленькая практика прямо в Mini App, без регистрации
+  const gift: BotReply = {
+    text: 'Для тебя есть маленькая практика в подарок.',
+    buttons: [[{ text: 'Открыть практику', webApp: `${deps.webAppUrl}?startapp=${GIFT_START}` }]],
+  };
   // Повторный /start: ветку не сбрасываем
   if (lead.branch) {
     return [
@@ -206,7 +213,21 @@ export async function handleStart(
       },
     ];
   }
-  return [hello, QUESTION];
+  return [hello, gift, QUESTION];
+}
+
+/** Выбор ветки — кнопкой в боте или на финале подарочной практики в Mini App. */
+export async function selectBranch(
+  deps: FunnelDeps,
+  tgId: bigint,
+  branch: LeadBranch,
+): Promise<BotReply[]> {
+  const { prisma } = deps;
+  const lead = await ensureLead(prisma, tgId);
+  await prisma.lead.update({ where: { tgId }, data: { branch, branchAt: new Date() } });
+  await track(prisma, tgId, 'branch_selected', { branch });
+  if (branch === 'HAS_PSY') await track(prisma, tgId, 'forward_to_psy_shown');
+  return branchReplies(branch, lead.refCode, deps.botUsername);
 }
 
 /** Нажатие inline-кнопки. Неизвестные данные — пустой ответ. */
@@ -215,19 +236,13 @@ export async function handleCallback(
   tgId: bigint,
   data: string,
 ): Promise<BotReply[]> {
-  const { prisma, botUsername } = deps;
-  const lead = await ensureLead(prisma, tgId);
+  const { prisma } = deps;
+  await ensureLead(prisma, tgId);
 
   if (data === 'br:change') return [QUESTION];
 
   const branchMatch = /^br:(HAS_PSY|NO_PSY|PSYCHOLOGIST)$/.exec(data);
-  if (branchMatch) {
-    const branch = branchMatch[1] as LeadBranch;
-    await prisma.lead.update({ where: { tgId }, data: { branch, branchAt: new Date() } });
-    await track(prisma, tgId, 'branch_selected', { branch });
-    if (branch === 'HAS_PSY') await track(prisma, tgId, 'forward_to_psy_shown');
-    return branchReplies(branch, lead.refCode, botUsername);
-  }
+  if (branchMatch) return selectBranch(deps, tgId, branchMatch[1] as LeadBranch);
 
   const formMatch = /^pf:(\d):([a-z0-9-]+)$/.exec(data);
   if (formMatch) {
@@ -268,7 +283,8 @@ export async function runLeadNudges(
     where: { branch: null, nudgedAt: null, createdAt: { lte: new Date(now.getTime() - DAY_MS) } },
   });
   const users = await prisma.user.findMany({
-    where: { tgId: { in: leads.map((l) => l.tgId) } },
+    // Гость в Mini App (Ф3) — ещё не «в приложении»: роль появляется с приглашением или кабинетом
+    where: { tgId: { in: leads.map((l) => l.tgId) }, role: { not: null } },
     select: { tgId: true },
   });
   const inApp = new Set(users.map((u) => u.tgId));

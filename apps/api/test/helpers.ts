@@ -11,8 +11,14 @@ export const config = loadConfig(process.env);
 /** Фейковый notifier: копит отправленные сообщения. */
 export function fakeNotifier() {
   const sent: { tgId: bigint; text: string; webAppUrl?: string }[] = [];
+  const replies: { tgId: bigint; replies: import('../src/bot/funnel.js').BotReply[] }[] = [];
   return {
     sent,
+    replies,
+    async reply(tgId: bigint, r: import('../src/bot/funnel.js').BotReply[]) {
+      replies.push({ tgId, replies: r });
+      return true;
+    },
     async send(tgId: bigint, text: string, opts?: { webAppUrl?: string }) {
       sent.push({ tgId, text, webAppUrl: opts?.webAppUrl });
       return true;

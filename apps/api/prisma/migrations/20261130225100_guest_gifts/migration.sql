@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "Lead" ADD COLUMN     "giftsUsed" INTEGER NOT NULL DEFAULT 0,
+ADD COLUMN     "lastGiftAt" TIMESTAMP(3);

@@ -50,13 +50,18 @@ function Timer({ minutes }: { minutes: number }) {
   );
 }
 
-/** Поле ввода по inputType. Отдаёт итоговый текст заметки через onChange. */
+/**
+ * Поле ввода по inputType. Отдаёт итоговый текст заметки через onChange.
+ * noNote — без поля заметки (гостевая практика: ничего не пишем и не храним).
+ */
 export function PracticeInput({
   practice,
   onChange,
+  noNote = false,
 }: {
   practice: PracticeDto;
   onChange: (note: string) => void;
+  noNote?: boolean;
 }) {
   const [text, setText] = useState('');
   const [items, setItems] = useState<string[]>(['']);
@@ -113,12 +118,14 @@ export function PracticeInput({
         </div>
       )}
 
-      <Textarea
-        className="min-h-28 rounded-xl text-base"
-        placeholder={practice.inputType === 'TEXT' ? 'Напиши здесь…' : 'Заметка, если хочется'}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-      />
+      {!noNote && (
+        <Textarea
+          className="min-h-28 rounded-xl text-base"
+          placeholder={practice.inputType === 'TEXT' ? 'Напиши здесь…' : 'Заметка, если хочется'}
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+        />
+      )}
     </div>
   );
 }

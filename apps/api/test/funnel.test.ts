@@ -16,7 +16,7 @@ import { DAY_MS } from '../src/lib/dates.js';
 import { formatReport, marketingReport } from '../src/report.js';
 import { makeApp, prisma, psychologistAndClient, resetDb } from './helpers.js';
 
-const deps = { prisma, botUsername: 'pushok_care_bot' };
+const deps = { prisma, botUsername: 'pushok_care_bot', webAppUrl: 'https://app.example' };
 const TG = 900n;
 const texts = (r: BotReply[]) => r.map((x) => x.text).join('\n');
 const buttons = (r: BotReply[]) => r.flatMap((x) => x.buttons?.flat() ?? []);
@@ -34,13 +34,15 @@ test('метки источника: только известный форма�
   }
 });
 
-test('/start: приветствие, вопрос с тремя ветками и кнопка «Мне очень плохо»', async () => {
+test('/start: приветствие, подарок, вопрос с тремя ветками и кнопка «Мне очень плохо»', async () => {
   const r = await handleStart(deps, TG, 'ig_r01');
   assert.ok(r.some((x) => x.crisisKeyboard));
   assert.deepEqual(
     buttons(r).map((b) => b.text),
-    ['Есть', 'Пока нет', 'Я психолог'],
+    ['Открыть практику', 'Есть', 'Пока нет', 'Я психолог'],
   );
+  const gift = buttons(r)[0]!;
+  assert.ok('webApp' in gift && gift.webApp === 'https://app.example?startapp=gift');
   assert.doesNotMatch(texts(r), FORBIDDEN);
   const lead = await prisma.lead.findUniqueOrThrow({ where: { tgId: TG } });
   assert.equal(lead.source, 'ig_r01');

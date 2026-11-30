@@ -237,4 +237,25 @@ export const assignBody = z.object({
   practiceIds: z.array(z.string().min(1).max(64)).min(1).max(20),
 });
 export type AssignBody = z.infer<typeof assignBody>;
+// --- Гостевая практика в подарок (шаг 16, Ф3) ---
+
+/** startapp для кнопки «Открыть практику» в боте. */
+export const GIFT_START = 'gift';
+export const GIFT_LIMIT = 3;
+export const GIFT_PRACTICE_ID = 'ten-min-joy';
+
+export interface GuestState {
+  practice: PracticeDto;
+  /** Сколько подарков ещё осталось из GIFT_LIMIT. */
+  giftsLeft: number;
+  /** Можно ли сделать подарочную практику сейчас (остались и прошла неделя). */
+  available: boolean;
+  /** Когда откроется следующий подарок, если сейчас нельзя, но они остались. */
+  nextAt: string | null;
+}
+
+export const GUEST_BRANCHES = ['HAS_PSY', 'NO_PSY', 'PSYCHOLOGIST'] as const;
+export const guestBranchBody = z.object({ branch: z.enum(GUEST_BRANCHES) });
+export type GuestBranchBody = z.infer<typeof guestBranchBody>;
+
 export * from './crisis.js';

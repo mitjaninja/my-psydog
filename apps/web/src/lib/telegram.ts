@@ -26,6 +26,13 @@ export function initTelegram(): boolean {
   return true;
 }
 
+/** Закрыть Mini App и вернуть человека в чат с ботом. Вне Telegram — false. */
+export function closeApp(): boolean {
+  if (!miniApp.close.isAvailable()) return false;
+  miniApp.close();
+  return true;
+}
+
 /**
  * Заголовки авторизации для API. В Telegram — `tma <initData>`.
  * В dev-браузере — X-Dev-Tg-Id из `?devTgId=` (запоминается в localStorage).

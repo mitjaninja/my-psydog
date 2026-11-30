@@ -179,6 +179,9 @@ model Lead {
   psyClients  String?
   psyHomework String?
   psyFormAt   DateTime?
+  // Подарочные практики (шаг 16, Ф3): до трёх, не чаще раза в неделю. Самих отметок не храним.
+  giftsUsed   Int          @default(0)
+  lastGiftAt  DateTime?
   createdAt   DateTime     @default(now())
 }
 

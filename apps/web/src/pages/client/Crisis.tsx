@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { Phone } from 'lucide-react';
 import { Actions, Hint, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
@@ -28,6 +28,7 @@ function Contact({ c, primary = false }: { c: CrisisContact; primary?: boolean }
 }
 
 export function Crisis() {
+  const navigate = useNavigate();
   return (
     <Screen title="Ты не один(на)">
       <p className="text-base">
@@ -40,8 +41,9 @@ export function Crisis() {
       ))}
       <Hint>Это приложение не заменяет терапию и экстренную помощь.</Hint>
       <Actions>
-        <Button asChild size="block" variant="secondary">
-          <Link to="/home">Вернуться к Пушку</Link>
+        {/* Назад туда, откуда пришли: главный клиента или гостевая практика */}
+        <Button size="block" variant="secondary" onClick={() => navigate(-1)}>
+          Вернуться к Пушку
         </Button>
       </Actions>
     </Screen>
