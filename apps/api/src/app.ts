@@ -14,6 +14,7 @@ import { registerPsychologistRoutes } from './routes/psychologist.js';
 import { registerGuestRoutes } from './routes/guest.js';
 import { registerReferralRoutes } from './routes/referrals.js';
 import { registerNoPsyRoutes } from './routes/noPsy.js';
+import { registerSurveyRoutes } from './routes/survey.js';
 import { hasCrisisKeywords } from './crisis/keywords.js';
 import { recordCrisis } from './crisis/service.js';
 import type { Notifier } from './notifier.js';
@@ -44,6 +45,7 @@ export function buildApp(deps: {
   registerGuestRoutes(app, botDeps);
   registerReferralRoutes(app, botDeps);
   registerNoPsyRoutes(app, { prisma });
+  registerSurveyRoutes(app, { prisma, notesKey: config.notesKey });
   registerPracticeRoutes(app, { prisma });
   registerClientRoutes(app, {
     prisma,

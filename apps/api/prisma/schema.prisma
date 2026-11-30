@@ -76,6 +76,7 @@ model Client {
   completions       Completion[]
   assignments       Assignment[]
   crisisEvents      CrisisEvent[]
+  surveys           Survey[]
 }
 
 model Invite {
@@ -221,4 +222,34 @@ model Event {
   createdAt DateTime @default(now())
 
   @@index([name, createdAt])
+}
+
+// --- Шаг 20: опрос пилота на 14-й и 28-й день (Ф10). Психолог ответы не видит. ---
+
+enum GuiltAnswer {
+  NEVER
+  SOMETIMES
+  OFTEN
+}
+
+model Survey {
+  id           String       @id @default(cuid())
+  clientId     String
+  client       Client       @relation(fields: [clientId], references: [id])
+  wave         Int // 14 или 28 — день после знакомства
+  shownAt      DateTime?
+  // «Не сейчас»: первый раз — через 3 дня, второй закрывает опрос
+  snoozeCount  Int          @default(0)
+  snoozedUntil DateTime?
+  closedAt     DateTime?
+  completedAt  DateTime?
+  guilt        GuiltAnswer?
+  ease         Int? // 1–5
+  changeEnc    String? // «Что бы ты поменял(а)?» — зашифровано, как заметки
+  // Согласие на анонимную цитату: null — не выбрано (= нет), true — «Да, анонимно»
+  quoteConsent Boolean?
+  quoteAt      DateTime?
+  createdAt    DateTime     @default(now())
+
+  @@unique([clientId, wave])
 }

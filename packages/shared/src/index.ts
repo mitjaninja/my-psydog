@@ -145,6 +145,8 @@ export interface ClientHomeResponse {
   daysTogether: number;
   scales: NeedScales;
   assignments: { id: string; practice: PracticeDto }[];
+  /** Карточка опроса пилота (Ф10): на 14-й и 28-й день, не в трудный день. */
+  survey: { wave: 14 | 28 } | null;
 }
 
 export const checkinBody = z.object({
@@ -200,6 +202,8 @@ export type SettingsBody = z.infer<typeof settingsBody>;
 export interface ClientSettings {
   reminderHour: number | null;
   timezone: string;
+  /** Дано согласие на анонимную цитату из опроса (Ф10) — можно отозвать в настройках. */
+  quoteConsent: boolean;
 }
 
 // --- Кабинет психолога ---
@@ -288,5 +292,31 @@ export interface NoPsyState {
 /** События экранов Ф5, которые шлёт Mini App. */
 export const NO_PSY_EVENTS = ['no_psy_screen', 'guide_opened'] as const;
 export const noPsyEventBody = z.object({ name: z.enum(NO_PSY_EVENTS) });
+
+// --- Опрос пилота (шаг 20, Ф10) ---
+
+export const SURVEY_WAVES = [14, 28] as const;
+export type SurveyWave = (typeof SURVEY_WAVES)[number];
+export const GUILT_ANSWERS = ['NEVER', 'SOMETIMES', 'OFTEN'] as const;
+export type GuiltAnswer = (typeof GUILT_ANSWERS)[number];
+
+const waveSchema = z.union([z.literal(14), z.literal(28)]);
+export const surveyWaveBody = z.object({ wave: waveSchema });
+export const surveyAnswerBody = z.object({
+  wave: waveSchema,
+  guilt: z.enum(GUILT_ANSWERS),
+  ease: z.number().int().min(1).max(5),
+  change: z.string().trim().max(2000).optional(),
+});
+export type SurveyAnswerBody = z.infer<typeof surveyAnswerBody>;
+export const surveyQuoteBody = z.object({ wave: waveSchema, consent: z.boolean() });
+export type SurveyQuoteBody = z.infer<typeof surveyQuoteBody>;
+
+export interface SurveyAnswerResponse {
+  /** «Часто» про вину — экран «Спасибо, что сказал(а)». */
+  guiltOften: boolean;
+  /** Есть свободный ответ — есть что цитировать, показываем экран согласия. */
+  askQuote: boolean;
+}
 
 export * from './crisis.js';

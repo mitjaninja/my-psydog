@@ -4,6 +4,7 @@ import { ChevronRight } from 'lucide-react';
 import { Character } from '@/components/Character';
 import { CrisisButton } from '@/components/CrisisButton';
 import { NeedScales } from '@/components/NeedScales';
+import { SurveyCard } from '@/components/SurveyCard';
 import { ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -36,8 +37,16 @@ export function ClientHome() {
         <CrisisButton />
       </Screen>
     );
-  const { mood, checkedInToday, practicedToday, togetherSince, daysTogether, scales, assignments } =
-    home.data;
+  const {
+    mood,
+    checkedInToday,
+    practicedToday,
+    togetherSince,
+    daysTogether,
+    scales,
+    assignments,
+    survey,
+  } = home.data;
 
   return (
     <Screen tabs="client">
@@ -63,6 +72,8 @@ export function ClientHome() {
           </p>
         </div>
       </div>
+      {/* Опрос пилота на 14-й и 28-й день (Ф10) */}
+      {survey && <SurveyCard wave={survey.wave} />}
       <Button size="block" onClick={() => navigate('/checkin')}>
         {checkedInToday ? `Как ${CHARACTER_NAME} сейчас?` : `Как ${CHARACTER_NAME} сегодня?`}
       </Button>

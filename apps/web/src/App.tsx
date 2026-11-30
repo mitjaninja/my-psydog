@@ -10,6 +10,7 @@ import { Done } from './pages/client/Done';
 import { History } from './pages/client/History';
 import { Settings } from './pages/client/Settings';
 import { Crisis } from './pages/client/Crisis';
+import { Survey, SurveyGuilt, SurveyQuote } from './pages/client/Survey';
 import { PsyClients } from './pages/psychologist/Clients';
 import { PsyInvite } from './pages/psychologist/Invite';
 import { PsyClientSummary } from './pages/psychologist/ClientSummary';
@@ -34,6 +35,9 @@ export function App() {
       <Route path="/history" element={<History />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="/crisis" element={<Crisis />} />
+      <Route path="/survey/:wave" element={<Survey />} />
+      <Route path="/survey/:wave/guilt" element={<SurveyGuilt />} />
+      <Route path="/survey/:wave/quote" element={<SurveyQuote />} />
       <Route path="/guest" element={<GuestHello />} />
       <Route path="/guest/practice" element={<GuestPractice />} />
       <Route path="/guest/done" element={<GuestDone />} />

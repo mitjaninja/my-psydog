@@ -18,6 +18,7 @@ import { decryptNote, encryptNote } from '../lib/notes.js';
 import { computeScales, SCALE_WINDOW_DAYS } from '../client/scales.js';
 import { suggestPractice } from '../client/suggest.js';
 import { toPracticeDto } from '../client/practices.js';
+import { dueSurvey } from './survey.js';
 
 export interface ClientRouteDeps {
   prisma: PrismaClient;
@@ -80,6 +81,7 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
       daysTogether: Math.round((Date.parse(today) - Date.parse(togetherSince)) / DAY_MS) + 1,
       scales: computeScales(needs),
       assignments: assignments.map((a) => ({ id: a.id, practice: toPracticeDto(a.practice) })),
+      survey: await dueSurvey(prisma, client),
     };
   });
 
@@ -164,16 +166,27 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
     return [...days.values()];
   });
 
+  const quoteConsent = async (clientId: string) =>
+    (await prisma.survey.count({ where: { clientId, quoteConsent: true } })) > 0;
+
   app.get('/api/client/settings', async (request): Promise<ClientSettings> => {
     const c = await currentClient(prisma, request);
-    return { reminderHour: c.reminderHour, timezone: c.timezone };
+    return {
+      reminderHour: c.reminderHour,
+      timezone: c.timezone,
+      quoteConsent: await quoteConsent(c.id),
+    };
   });
 
   app.patch('/api/client/settings', async (request): Promise<ClientSettings> => {
     const client = await currentClient(prisma, request);
     const body = settingsBody.parse(request.body);
     const c = await prisma.client.update({ where: { id: client.id }, data: body });
-    return { reminderHour: c.reminderHour, timezone: c.timezone };
+    return {
+      reminderHour: c.reminderHour,
+      timezone: c.timezone,
+      quoteConsent: await quoteConsent(c.id),
+    };
   });
 
   app.delete('/api/client/data', async (request) => {
@@ -186,6 +199,11 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
       prisma.assignment.deleteMany({ where }),
       prisma.consent.deleteMany({ where }),
       prisma.crisisEvent.deleteMany({ where }),
+      prisma.survey.deleteMany({ where }),
+      // След из бота (ветка, метки, события) — тоже: удалить значит удалить всё
+      prisma.event.deleteMany({ where: { tgId: request.user.tgId } }),
+      prisma.leadSource.deleteMany({ where: { tgId: request.user.tgId } }),
+      prisma.lead.deleteMany({ where: { tgId: request.user.tgId } }),
       prisma.client.delete({ where: { id: client.id } }),
       prisma.user.delete({ where: { id: request.user.id } }),
     ]);

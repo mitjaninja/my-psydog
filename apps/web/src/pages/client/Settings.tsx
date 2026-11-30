@@ -53,6 +53,12 @@ export function Settings() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['client'] }),
   });
 
+  // Ф10: согласие на анонимную цитату из опроса — отзывается одним нажатием
+  const revokeQuote = useMutation({
+    mutationFn: () => api('/client/survey/quote', { method: 'DELETE' }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['client', 'settings'] }),
+  });
+
   const wipe = useMutation({
     mutationFn: () => api('/client/data', { method: 'DELETE' }),
     onSuccess: async () => {
@@ -77,6 +83,28 @@ export function Settings() {
           {save.isError && <ErrorNote />}
         </CardContent>
       </Card>
+
+      {settings.data?.quoteConsent && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Согласие на цитирование</CardTitle>
+            <CardDescription>
+              Ты разрешил(а) анонимно процитировать ответ из опроса. Можно передумать - тогда мы его
+              не используем.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="border-t-0 bg-transparent pb-4">
+            <Button
+              size="block"
+              variant="outline"
+              disabled={revokeQuote.isPending}
+              onClick={() => revokeQuote.mutate()}
+            >
+              Отозвать согласие
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
 
       <Card>
         <CardHeader>

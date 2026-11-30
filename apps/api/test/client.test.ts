@@ -133,7 +133,11 @@ test('настройки: напоминание меняется, имя пер
     payload: { reminderHour: null },
   });
   assert.equal(r.statusCode, 200);
-  assert.deepEqual(r.json(), { reminderHour: null, timezone: 'Europe/Moscow' });
+  assert.deepEqual(r.json(), {
+    reminderHour: null,
+    timezone: 'Europe/Moscow',
+    quoteConsent: false,
+  });
   const rename = await app.inject({
     method: 'PATCH',
     url: '/api/client/settings',
