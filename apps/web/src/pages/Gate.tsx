@@ -1,6 +1,6 @@
 import { Navigate } from 'react-router-dom';
 import { ErrorNote, Loading, Screen } from '@/components/layout';
-import { GIFT_START } from '@psydog/shared';
+import { CLIENT_REF_PREFIX, GIFT_START } from '@psydog/shared';
 import { inviteCodeFrom, startParamFrom, useMe } from '@/lib/me';
 
 /** Точка входа: решает, куда вести пользователя по роли и приглашению. */
@@ -20,7 +20,10 @@ export function Gate() {
     return <Navigate to={client?.onboardedAt ? '/home' : '/onboarding'} replace />;
   }
   // «Открыть практику» из бота — подарочная практика без регистрации (Ф3)
-  if (startParamFrom(me.data) === GIFT_START) return <Navigate to="/guest" replace />;
+  const param = startParamFrom(me.data);
+  if (param === GIFT_START) return <Navigate to="/guest" replace />;
+  // Психолог открыл ссылку, которую переслал клиент (Ф4)
+  if (param?.startsWith(CLIENT_REF_PREFIX)) return <Navigate to="/from-client" replace />;
   const code = inviteCodeFrom(me.data);
   return <Navigate to={code ? `/invite/${code}` : '/welcome'} replace />;
 }

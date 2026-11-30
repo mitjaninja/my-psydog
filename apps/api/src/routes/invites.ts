@@ -9,6 +9,7 @@ import {
 } from '@psydog/shared';
 import { currentPsychologist, requireNoRole } from '../auth/guards.js';
 import { HttpError } from '../errors.js';
+import { track } from '../bot/funnel.js';
 
 export const INVITE_TTL_DAYS = 14;
 
@@ -36,6 +37,11 @@ export function registerInviteRoutes(
         data: { userId: request.user.id, displayName: body.displayName },
       }),
     ]);
+    // Ф4: пришёл по ссылке, которую переслал клиент
+    const fromClient = await prisma.leadSource.findFirst({
+      where: { tgId: request.user.tgId, label: { startsWith: 'cl_' } },
+    });
+    if (fromClient) await track(prisma, request.user.tgId, 'psy_registered_from_client');
     return { ok: true };
   });
 
@@ -77,6 +83,7 @@ export function registerInviteRoutes(
       });
     });
 
+    if (invite.refCode) await track(prisma, request.user.tgId, 'client_ref_invite_accepted');
     const psychologist = await prisma.psychologist.findUniqueOrThrow({
       where: { id: invite.psychologistId },
     });

@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import { buildApp } from './app.js';
 import { createBot, setupBotProfile } from './bot/bot.js';
-import { runLeadNudges } from './bot/funnel.js';
+import { runLeadNudges, runRefNudges } from './bot/funnel.js';
 import { loadConfig } from './config.js';
 import { prisma } from './db.js';
 import { logNotifier, telegramNotifier, type Notifier } from './notifier.js';
@@ -45,6 +45,13 @@ const reminders = cron.schedule('0 * * * *', () => {
   runLeadNudges({ prisma, send: (tgId, text) => notifier.send(tgId, text) })
     .then((n) => n.length && app.log.info({ nudged: n.length }, 'bot nudges sent'))
     .catch((e) => app.log.error(e, 'bot nudges failed'));
+  runRefNudges({
+    prisma,
+    botUsername: config.botUsername,
+    reply: (tgId, r) => notifier.reply(tgId, r),
+  })
+    .then((n) => n.length && app.log.info({ refNudged: n.length }, 'psy reminders offered'))
+    .catch((e) => app.log.error(e, 'psy reminders failed'));
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

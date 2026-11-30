@@ -1,4 +1,11 @@
-import { init, isTMA, miniApp, retrieveRawInitData, viewport } from '@telegram-apps/sdk-react';
+import {
+  init,
+  isTMA,
+  miniApp,
+  openTelegramLink,
+  retrieveRawInitData,
+  viewport,
+} from '@telegram-apps/sdk-react';
 
 let rawInitData: string | undefined;
 
@@ -31,6 +38,12 @@ export function closeApp(): boolean {
   if (!miniApp.close.isAvailable()) return false;
   miniApp.close();
   return true;
+}
+
+/** Ссылку t.me открыть внутри Телеграма (например, «Поделиться»); вне Телеграма — новая вкладка. */
+export function openTgLink(url: string) {
+  if (openTelegramLink.isAvailable()) openTelegramLink(url);
+  else window.open(url, '_blank', 'noopener');
 }
 
 /**

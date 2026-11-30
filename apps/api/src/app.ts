@@ -12,6 +12,7 @@ import { registerClientRoutes, type ClientRouteDeps } from './routes/client.js';
 import { registerCrisisRoutes } from './routes/crisis.js';
 import { registerPsychologistRoutes } from './routes/psychologist.js';
 import { registerGuestRoutes } from './routes/guest.js';
+import { registerReferralRoutes } from './routes/referrals.js';
 import { hasCrisisKeywords } from './crisis/keywords.js';
 import { recordCrisis } from './crisis/service.js';
 import type { Notifier } from './notifier.js';
@@ -33,12 +34,14 @@ export function buildApp(deps: {
   registerMeRoutes(app, { prisma });
   registerInviteRoutes(app, { prisma, botUsername: config.botUsername });
   registerOnboardingRoutes(app, { prisma });
-  registerGuestRoutes(app, {
+  const botDeps = {
     prisma,
     notifier,
     botUsername: config.botUsername,
     webAppUrl: config.webAppUrl,
-  });
+  };
+  registerGuestRoutes(app, botDeps);
+  registerReferralRoutes(app, botDeps);
   registerPracticeRoutes(app, { prisma });
   registerClientRoutes(app, {
     prisma,

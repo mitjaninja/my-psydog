@@ -86,6 +86,7 @@ model Invite {
   alias          String
   usedAt         DateTime?
   expiresAt      DateTime
+  refCode        String? // приглашение клиенту, который позвал психолога по ссылке cl_<refCode> (Ф4)
 }
 
 model Practice {
@@ -182,6 +183,11 @@ model Lead {
   // Подарочные практики (шаг 16, Ф3): до трёх, не чаще раза в неделю. Самих отметок не храним.
   giftsUsed   Int          @default(0)
   lastGiftAt  DateTime?
+  // «Покажи психологу» (шаг 17, Ф4): ссылку cl_<refCode> показали клиенту, психолог её открыл,
+  // через 7 дней без открытия — одно предложение напомнить
+  refSentAt   DateTime?
+  refOpenedAt DateTime?
+  refNudgedAt DateTime?
   createdAt   DateTime     @default(now())
 }
 

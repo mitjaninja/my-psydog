@@ -16,6 +16,8 @@ import { PsyClientSummary } from './pages/psychologist/ClientSummary';
 import { PsyAssign } from './pages/psychologist/Assign';
 import { CharacterDemo } from './pages/dev/CharacterDemo';
 import { GuestDone, GuestHello, GuestNext, GuestPractice } from './pages/guest/Guest';
+import { ShowPsy, ShowPsySent } from './pages/guest/ShowPsy';
+import { PsyFromClient } from './pages/psychologist/FromClient';
 
 export function App() {
   return (
@@ -35,6 +37,9 @@ export function App() {
       <Route path="/guest/practice" element={<GuestPractice />} />
       <Route path="/guest/done" element={<GuestDone />} />
       <Route path="/guest/next" element={<GuestNext />} />
+      <Route path="/show-psy" element={<ShowPsy />} />
+      <Route path="/show-psy/sent" element={<ShowPsySent />} />
+      <Route path="/from-client" element={<PsyFromClient />} />
       <Route path="/p/clients" element={<PsyClients />} />
       <Route path="/p/invite" element={<PsyInvite />} />
       <Route path="/p/clients/:id" element={<PsyClientSummary />} />

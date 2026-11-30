@@ -126,12 +126,12 @@ export function crisisReply(): BotReply {
   };
 }
 
-function shareUrl(botUsername: string, refCode: string) {
+export function shareUrl(botUsername: string, refCode: string, text = PSY_MESSAGE) {
   const link = `https://t.me/${botUsername}?start=cl_${refCode}`;
   return {
     link,
     // Стандартное «Поделиться» Телеграма: человек сам выбирает чат с психологом
-    share: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(PSY_MESSAGE)}`,
+    share: `https://t.me/share/url?url=${encodeURIComponent(link)}&text=${encodeURIComponent(text)}`,
   };
 }
 
@@ -194,6 +194,21 @@ export async function handleStart(
   }
   await track(prisma, tgId, 'bot_start', { source });
 
+  // Ф4: психолог открыл ссылку, которую ему переслал клиент
+  if (source?.startsWith('cl_')) {
+    const client = await prisma.lead.findUnique({ where: { refCode: source.slice(3) } });
+    if (client && client.tgId !== tgId) {
+      await track(prisma, tgId, 'client_ref_opened');
+      if (!client.refOpenedAt) {
+        await prisma.lead.update({
+          where: { tgId: client.tgId },
+          data: { refOpenedAt: new Date() },
+        });
+      }
+      return [psyLanding(deps.webAppUrl, source)];
+    }
+  }
+
   const hello: BotReply = {
     text: 'Привет! Я Пушок. Спасибо, что заглянул(а).',
     crisisKeyboard: true,
@@ -216,6 +231,36 @@ export async function handleStart(
   return [hello, gift, QUESTION];
 }
 
+/** Лендинг для психолога в боте: дальше — Mini App с тем же cl_ (лендинг, кабинет, карточка). */
+function psyLanding(webAppUrl: string, source: string): BotReply {
+  return {
+    text:
+      'Здравствуйте! Ваш клиент хочет делать практики с Пушком - небольшие упражнения между сессиями.\n\n' +
+      'Вы видите бережную сводку: настроение, потребности и практики клиента за неделю, ' +
+      'и назначаете практики в пару касаний. Имя клиента мы не показываем - вы узнаете его из сообщения, которое он написал сам.',
+    buttons: [[{ text: 'Открыть Пушка', webApp: `${webAppUrl}?startapp=${source}` }]],
+  };
+}
+
+/** Ветка «Есть»: впервые показали ссылку для психолога — отсчёт 7 дней до одного «Напомнить?». */
+async function markRefSent(prisma: PrismaClient, tgId: bigint, refSentAt: Date | null) {
+  if (refSentAt) return;
+  await prisma.lead.update({ where: { tgId }, data: { refSentAt: new Date() } });
+  await track(prisma, tgId, 'client_ref_created');
+}
+
+/** Ветка без ответа бота: клиент сам отправил ссылку психологу из Mini App (Ф4). */
+export async function markSentToPsy(prisma: PrismaClient, tgId: bigint) {
+  const lead = await ensureLead(prisma, tgId);
+  await prisma.lead.update({
+    where: { tgId },
+    data: { branch: 'HAS_PSY', branchAt: lead.branch === 'HAS_PSY' ? undefined : new Date() },
+  });
+  if (lead.branch !== 'HAS_PSY')
+    await track(prisma, tgId, 'branch_selected', { branch: 'HAS_PSY' });
+  await markRefSent(prisma, tgId, lead.refSentAt);
+}
+
 /** Выбор ветки — кнопкой в боте или на финале подарочной практики в Mini App. */
 export async function selectBranch(
   deps: FunnelDeps,
@@ -226,7 +271,10 @@ export async function selectBranch(
   const lead = await ensureLead(prisma, tgId);
   await prisma.lead.update({ where: { tgId }, data: { branch, branchAt: new Date() } });
   await track(prisma, tgId, 'branch_selected', { branch });
-  if (branch === 'HAS_PSY') await track(prisma, tgId, 'forward_to_psy_shown');
+  if (branch === 'HAS_PSY') {
+    await track(prisma, tgId, 'forward_to_psy_shown');
+    await markRefSent(prisma, tgId, lead.refSentAt);
+  }
   return branchReplies(branch, lead.refCode, deps.botUsername);
 }
 
@@ -240,6 +288,10 @@ export async function handleCallback(
   await ensureLead(prisma, tgId);
 
   if (data === 'br:change') return [QUESTION];
+  if (data === 'ref:no') {
+    await track(prisma, tgId, 'ref_nudge_declined');
+    return [{ text: 'Хорошо, не будем. Пушок рядом.' }];
+  }
 
   const branchMatch = /^br:(HAS_PSY|NO_PSY|PSYCHOLOGIST)$/.exec(data);
   if (branchMatch) return selectBranch(deps, tgId, branchMatch[1] as LeadBranch);
@@ -294,6 +346,65 @@ export async function runLeadNudges(
     // Отмечаем до отправки: даже если Телеграм не доставил, второй раз не пишем
     await prisma.lead.update({ where: { tgId: lead.tgId }, data: { nudgedAt: now } });
     await deps.send(lead.tgId, NUDGE_TEXT);
+    nudged.push(lead.tgId);
+  }
+  return nudged;
+}
+
+// Ф4: напоминание психологу — новый текст, без давления
+export const PSY_REMINDER_MESSAGE =
+  'Напоминаю про Пушка - приложение для небольших практик между сессиями. ' +
+  'Если будет минутка, посмотрите - мне было бы полезно.';
+export const REF_NUDGE_TEXT =
+  'Психолог пока не открыл ссылку. Так бывает - у психологов много дел, и он не обязан. ' +
+  'Напомнить ему с новым текстом?';
+export const REF_NUDGE_AFTER_MS = 7 * DAY_MS;
+
+/**
+ * Раз в час: клиенту, чей психолог неделю не открывал ссылку cl_, — одно предложение напомнить.
+ * Не открыл и после — больше не пишем. Уже клиент в приложении — не пишем.
+ */
+export async function runRefNudges(
+  deps: {
+    prisma: PrismaClient;
+    botUsername: string;
+    reply: (tgId: bigint, replies: BotReply[]) => Promise<boolean>;
+  },
+  now = new Date(),
+) {
+  const { prisma } = deps;
+  const leads = await prisma.lead.findMany({
+    where: {
+      branch: 'HAS_PSY',
+      refOpenedAt: null,
+      refNudgedAt: null,
+      refSentAt: { lte: new Date(now.getTime() - REF_NUDGE_AFTER_MS) },
+    },
+  });
+  const inApp = new Set(
+    (
+      await prisma.user.findMany({
+        where: { tgId: { in: leads.map((l) => l.tgId) }, role: { not: null } },
+        select: { tgId: true },
+      })
+    ).map((u) => u.tgId),
+  );
+  const nudged: bigint[] = [];
+  for (const lead of leads) {
+    if (inApp.has(lead.tgId)) continue;
+    await prisma.lead.update({ where: { tgId: lead.tgId }, data: { refNudgedAt: now } });
+    const { share } = shareUrl(deps.botUsername, lead.refCode, PSY_REMINDER_MESSAGE);
+    await deps.reply(lead.tgId, [
+      {
+        text: REF_NUDGE_TEXT,
+        buttons: [
+          [
+            { text: 'Напомнить психологу', url: share },
+            { text: 'Не надо', data: 'ref:no' },
+          ],
+        ],
+      },
+    ]);
     nudged.push(lead.tgId);
   }
   return nudged;

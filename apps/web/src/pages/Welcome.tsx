@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
 import { Character } from '@/components/Character';
@@ -11,7 +11,9 @@ import { api } from '@/lib/api';
 
 /** Пользователь без роли и без приглашения. */
 export function Welcome() {
-  const [isPsychologist, setIsPsychologist] = useState(false);
+  // С лендинга «Ваш клиент хочет делать практики» (Ф4) — сразу к созданию кабинета
+  const fromLanding = (useLocation().state as { psychologist?: boolean } | null)?.psychologist;
+  const [isPsychologist, setIsPsychologist] = useState(Boolean(fromLanding));
   const [name, setName] = useState('');
   const navigate = useNavigate();
   const qc = useQueryClient();

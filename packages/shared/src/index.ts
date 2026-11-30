@@ -258,4 +258,21 @@ export const GUEST_BRANCHES = ['HAS_PSY', 'NO_PSY', 'PSYCHOLOGIST'] as const;
 export const guestBranchBody = z.object({ branch: z.enum(GUEST_BRANCHES) });
 export type GuestBranchBody = z.infer<typeof guestBranchBody>;
 
+// --- «Покажи психологу» (шаг 17, Ф4) ---
+
+/** startapp/start у ссылки, которую клиент отправил психологу. Имени не раскрывает. */
+export const CLIENT_REF_PREFIX = 'cl_';
+
+export interface ShowPsyResponse {
+  /** t.me/<бот>?start=cl_<код> — психолог открывает её в боте. */
+  link: string;
+  /** Текст по умолчанию; клиент может изменить его перед отправкой. */
+  message: string;
+}
+
+/** Карточка «Клиент, который позвал вас» в кабинете психолога: только сам факт, без данных. */
+export interface PsyReferral {
+  code: string;
+}
+
 export * from './crisis.js';

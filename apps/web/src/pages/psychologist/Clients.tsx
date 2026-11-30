@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { ChevronRight, UserPlus } from 'lucide-react';
-import type { PsyClientListItem } from '@psydog/shared';
+import type { PsyClientListItem, PsyReferral } from '@psydog/shared';
 import { Actions, ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 import { useMe } from '@/lib/me';
+import { ReferralCards } from '@/components/ReferralCard';
 
 export function PsyClients() {
   const me = useMe();
@@ -16,13 +17,20 @@ export function PsyClients() {
     queryFn: () => api<PsyClientListItem[]>('/p/clients'),
   });
 
+  // Тот же запрос, что у карточек «Клиент, который позвал вас» — из кэша
+  const referrals = useQuery({
+    queryKey: ['p', 'referrals'],
+    queryFn: () => api<PsyReferral[]>('/p/referrals'),
+  });
+
   if (clients.isPending) return <Loading />;
 
   return (
     <Screen title="Мои клиенты" tabs="psy">
       {me.data?.psychologist && <Hint>{me.data.psychologist.displayName}</Hint>}
       {!clients.data && <ErrorNote />}
-      {clients.data?.length === 0 && (
+      <ReferralCards />
+      {clients.data?.length === 0 && !referrals.data?.length && (
         <Hint>Пока никого. Создай ссылку-приглашение и отправь её клиенту.</Hint>
       )}
       <ul className="flex flex-col gap-2">
