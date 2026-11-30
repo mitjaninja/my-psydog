@@ -364,6 +364,7 @@ export async function runLeadNudges(
       branch: null,
       nudgedAt: null,
       unsubscribedAt: null,
+      weeklyFreq: { not: 'OFF' },
       createdAt: { lte: new Date(now.getTime() - DAY_MS) },
     },
   });
@@ -412,6 +413,7 @@ export async function runRefNudges(
       refOpenedAt: null,
       refNudgedAt: null,
       unsubscribedAt: null,
+      weeklyFreq: { not: 'OFF' },
       refSentAt: { lte: new Date(now.getTime() - REF_NUDGE_AFTER_MS) },
     },
   });

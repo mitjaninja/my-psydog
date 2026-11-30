@@ -29,10 +29,13 @@ export function registerGuestRoutes(
   const { prisma } = deps;
 
   async function state(tgId: bigint): Promise<GuestState> {
-    const [lead, practice] = await Promise.all([
-      ensureLead(prisma, tgId),
-      prisma.practice.findUniqueOrThrow({ where: { id: GIFT_PRACTICE_ID } }),
-    ]);
+    const lead = await ensureLead(prisma, tgId);
+    // Подарок — практика недели из бота (Ф8), если она была; иначе «10 минут радости»
+    const weekly = lead.weeklyPracticeId
+      ? await prisma.practice.findFirst({ where: { id: lead.weeklyPracticeId, isActive: true } })
+      : null;
+    const practice =
+      weekly ?? (await prisma.practice.findUniqueOrThrow({ where: { id: GIFT_PRACTICE_ID } }));
     const a = giftAvailability(lead, new Date());
     return { practice: toPracticeDto(practice), ...a, nextAt: a.nextAt?.toISOString() ?? null };
   }

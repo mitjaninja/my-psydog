@@ -6,6 +6,7 @@ import { loadConfig } from './config.js';
 import { prisma } from './db.js';
 import { logNotifier, telegramNotifier, type Notifier } from './notifier.js';
 import { runReminders } from './reminders.js';
+import { runWeekly } from './weekly.js';
 
 const config = loadConfig();
 const bot = config.botToken ? createBot(config.botToken, config.webAppUrl, { prisma }) : null;
@@ -52,6 +53,9 @@ const reminders = cron.schedule('0 * * * *', () => {
   })
     .then((n) => n.length && app.log.info({ refNudged: n.length }, 'psy reminders offered'))
     .catch((e) => app.log.error(e, 'psy reminders failed'));
+  runWeekly({ prisma, webAppUrl: config.webAppUrl, reply: (tgId, r) => notifier.reply(tgId, r) })
+    .then((n) => n.length && app.log.info({ weekly: n.length }, 'weekly practice sent'))
+    .catch((e) => app.log.error(e, 'weekly practice failed'));
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {

@@ -10,6 +10,7 @@ import {
   type FunnelDeps,
 } from './funnel.js';
 import { toMarkup } from './markup.js';
+import { handleIncomingText, handleWeeklyCallback } from '../weekly.js';
 
 const INVITE_RE = /^inv_[A-Za-z0-9_-]{10}$/;
 
@@ -63,6 +64,12 @@ export function createBot(
     await send(ctx, await handleCrisis(funnel(ctx), BigInt(ctx.from.id)));
   });
 
+  // «Не пиши», а потом человек сам написал — снова раз в неделю (Ф8)
+  bot.on('message:text', async (ctx) => {
+    if (!ctx.from || ctx.message.text.startsWith('/')) return;
+    await send(ctx, await handleIncomingText(deps.prisma, BigInt(ctx.from.id)));
+  });
+
   bot.on('callback_query:data', async (ctx) => {
     const data = ctx.callbackQuery.data;
     // Показать выбор и убрать кнопки, чтобы ответ не отправили дважды
@@ -70,8 +77,16 @@ export function createBot(
       .flat()
       .find((b) => 'callback_data' in b && b.callback_data === data);
     await ctx.answerCallbackQuery(pressed ? { text: pressed.text } : {});
-    if (data !== 'br:change') await ctx.editMessageReplyMarkup().catch(() => undefined);
-    await send(ctx, await handleCallback(funnel(ctx), BigInt(ctx.from.id), data));
+    // Убираем кнопки только у вопросов с одним ответом (ветка, анкета). Под карточкой недели
+    // «Попробовать» и частота остаются.
+    if (/^(br:(HAS_PSY|NO_PSY|PSYCHOLOGIST)|pf:)/.test(data)) {
+      await ctx.editMessageReplyMarkup().catch(() => undefined);
+    }
+    const tgId = BigInt(ctx.from.id);
+    const weekly = data.startsWith('wk:')
+      ? await handleWeeklyCallback(deps.prisma, tgId, data)
+      : null;
+    await send(ctx, weekly ?? (await handleCallback(funnel(ctx), tgId, data)));
   });
 
   bot.catch((err) => console.error('bot error', err.error));
