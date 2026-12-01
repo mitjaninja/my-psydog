@@ -14,6 +14,8 @@ export interface Config {
   port: number;
   /** Прокси только для запросов бота к Telegram (шаг 26): http://… или socks5://… */
   telegramProxy: string | undefined;
+  /** Посредник вместо api.telegram.org — Cloudflare Worker (шаг 27). */
+  telegramApiRoot: string | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -33,5 +35,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     notesKey: parseNotesKey(rawKey || DEV_NOTES_KEY),
     port: Number(env.PORT ?? 3000),
     telegramProxy: env.TELEGRAM_PROXY?.trim() || undefined,
+    telegramApiRoot: env.TELEGRAM_API_ROOT?.trim() || undefined,
   };
 }

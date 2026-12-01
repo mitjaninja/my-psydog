@@ -92,6 +92,13 @@ Vite проксирует `/api` на api, проверка: `curl http://localh
    Скрипт поднимает SOCKS5-прокси с паролем (пускает только основной сервер и только к `api.telegram.org`) и печатает строку `TELEGRAM_PROXY=…`.
 2. На основном сервере добавь эту строку в `.env` и выполни `docker compose up -d`. В логах api должно появиться `bot @… started`.
 
+**Бесплатный вариант — Cloudflare Worker** (без своего VPS; Cloudflare из РФ местами замедляют, поэтому надёжность ниже):
+
+1. Зарегистрируйся на cloudflare.com → **Workers & Pages** → **Create** → **Worker** → имя, например `pushok-tg` → **Deploy**.
+2. **Edit code** → замени весь код содержимым `deploy/cloudflare-worker.js` → **Deploy**.
+3. **Settings** → **Variables and Secrets** → добавь `BOT_ID` = число до двоеточия в токене бота (только число, не весь токен).
+4. На сервере в `.env`: `TELEGRAM_API_ROOT=https://pushok-tg.<твой-поддомен>.workers.dev`, затем `docker compose up -d`. В логах api должно появиться `bot @… started`.
+
 **Важно про уведомления психологу:** Telegram не даёт боту писать первым. Психолог должен один раз открыть чат с ботом и нажать «Старт», иначе кризисное уведомление не дойдёт (событие всё равно записывается).
 
 ### Бэкап

@@ -45,7 +45,12 @@ async function main() {
       throw new Error('Нужны BOT_USERNAME и https:// WEBAPP_URL');
     }
     const notifier = telegramNotifier(
-      new Bot(config.botToken, { client: telegramClientOptions(config.telegramProxy) }).api,
+      new Bot(config.botToken, {
+        client: telegramClientOptions({
+          proxy: config.telegramProxy,
+          apiRoot: config.telegramApiRoot,
+        }),
+      }).api,
       (e) => console.error(e),
     );
     const deps = {

@@ -10,7 +10,15 @@ import { runWeekly } from './weekly.js';
 
 const config = loadConfig();
 const bot = config.botToken
-  ? createBot(config.botToken, config.webAppUrl, { prisma }, config.telegramProxy)
+  ? createBot(
+      config.botToken,
+      config.webAppUrl,
+      { prisma },
+      {
+        proxy: config.telegramProxy,
+        apiRoot: config.telegramApiRoot,
+      },
+    )
   : null;
 const notifier: Notifier = bot
   ? telegramNotifier(bot.api, (e) => console.error('telegram send failed', e))
