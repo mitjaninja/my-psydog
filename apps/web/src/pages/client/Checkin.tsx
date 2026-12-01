@@ -151,7 +151,7 @@ export function Checkin() {
   }
 
   return (
-    <Screen title={`Чего ${name} сегодня не хватает?`}>
+    <Screen title={'Чего Пушку сегодня не хватает?'}>
       <div className="flex flex-col gap-2">
         {NEED_IDS.map((n) => (
           <ChoiceCard

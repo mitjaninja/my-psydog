@@ -21,7 +21,7 @@ export function startReply(payload: string, webAppUrl: string) {
   const url = invite ? `${webAppUrl}?startapp=${invite}` : webAppUrl;
   const text = invite
     ? 'Привет! Тебя пригласили познакомиться с Пушком - небольшим другом для практик между встречами с психологом. Нажми кнопку ниже.'
-    : 'Привет! Здесь живёт Пушок - малыш, о котором можно заботиться между встречами с психологом. Нажми кнопку ниже, чтобы открыть его.';
+    : 'Привет! Здесь живёт Пушок - о нём можно заботиться между встречами с психологом. Нажми кнопку ниже, чтобы открыть его.';
   return { text, keyboard: new InlineKeyboard().webApp(OPEN_APP_LABEL, url) };
 }
 
