@@ -1,7 +1,17 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { TabBar } from '@/components/TabBar';
 import { cn } from '@/lib/utils';
+
+/** Прокрутить экран наверх (прокручивается #root, а не окно — см. index.css). */
+export function scrollToTop() {
+  document.getElementById('root')?.scrollTo({ top: 0 });
+}
+
+/** Сбрасывать прокрутку наверх при смене шага внутри одного экрана. */
+export function useScrollTopOn(dep: unknown) {
+  useEffect(() => scrollToTop(), [dep]);
+}
 
 export function Screen({
   children,
@@ -19,7 +29,7 @@ export function Screen({
     <main
       data-tabs={tabs ? '' : undefined}
       className={cn(
-        'group/screen mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-5 pb-7',
+        'group/screen mx-auto flex min-h-full max-w-md flex-col gap-4 px-5 pt-5 pb-7',
         className,
       )}
     >

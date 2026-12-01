@@ -16,7 +16,7 @@ import { Character } from '@/components/Character';
 import { MoodShareButton } from '@/components/MoodShareButton';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { ChoiceCard } from '@/components/ChoiceCard';
-import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
+import { Actions, ErrorNote, Hint, Screen, useScrollTopOn } from '@/components/layout';
 import { Badge } from '@/components/ui/badge';
 import { NeedTag } from '@/components/NeedTag';
 import { Button } from '@/components/ui/button';
@@ -72,6 +72,7 @@ function Alternatives(props: { current: string; need: Need | null; comforting: b
 export function Checkin() {
   const name = CHARACTER_NAME;
   const [step, setStep] = useState<1 | 2>(1);
+  useScrollTopOn(step);
   const [mood, setMood] = useState<Mood | null>(null);
   const [lowNeed, setLowNeed] = useState<Need | null>(null);
   const [isHardDay, setHardDay] = useState(false);
@@ -88,6 +89,8 @@ export function Checkin() {
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: ['client', 'home'] }),
   });
+  // Экран с предложенной практикой — тоже сверху
+  useScrollTopOn(submit.data);
 
   const back = (
     <Button asChild variant="ghost" size="block" className="text-muted-foreground">

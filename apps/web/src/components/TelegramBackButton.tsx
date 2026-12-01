@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { backButton } from '@telegram-apps/sdk-react';
+import { scrollToTop } from '@/components/layout';
 
 // Шаг 32: системная кнопка «Назад» Telegram в шапке Mini App.
 // На главных экранах её нет — оттуда некуда возвращаться, Telegram показывает «Закрыть».
@@ -24,6 +25,9 @@ function hasInAppHistory(): boolean {
 export function TelegramBackButton() {
   const { pathname } = useLocation();
   const navigate = useNavigate();
+
+  // Новый экран всегда открывается сверху
+  useEffect(() => scrollToTop(), [pathname]);
 
   useEffect(() => {
     const to = fallback(pathname);

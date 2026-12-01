@@ -5,7 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { Character } from '@/components/Character';
 import { CrisisButton } from '@/components/CrisisButton';
 import { NoteQuote } from '@/components/NoteQuote';
-import { Actions, Hint, Screen } from '@/components/layout';
+import { Actions, Hint, Screen, useScrollTopOn } from '@/components/layout';
 import { useMe } from '@/lib/me';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -130,6 +130,7 @@ const PAGES: { title: string; items: string[]; note: string }[] = [
 export function HowToChoose() {
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
+  useScrollTopOn(step);
   useEffect(() => trackScreen('guide_opened'), []);
   const page = PAGES[step]!;
   const last = step === PAGES.length - 1;

@@ -78,4 +78,17 @@
     @apply bg-background text-foreground font-sans antialiased;
     margin: 0;
   }
+  /* Шаг 33: прокручивается не страница, а #root ровно по видимой высоте Telegram.
+     В Telegram на iPhone окно WebView бывает выше видимой части, и прилипшие снизу кнопки
+     уезжали за край экрана. Вне Telegram переменной нет — берём 100dvh. */
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+  #root {
+    height: var(--tg-viewport-stable-height, 100dvh);
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
 }

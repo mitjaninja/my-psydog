@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { NEED_IDS, NEEDS, type OnboardingBody } from '@psydog/shared';
-import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
+import { Actions, ErrorNote, Hint, Screen, useScrollTopOn } from '@/components/layout';
 import { Character } from '@/components/Character';
 import { CheckboxRow } from '@/components/CheckboxRow';
 import { ReminderPicker } from '@/components/ReminderPicker';
@@ -21,6 +21,7 @@ const ONB_TITLE = 'block h-[132px] text-[44px] leading-none font-bold tracking-t
 
 export function Onboarding() {
   const [step, setStep] = useState(0);
+  useScrollTopOn(step);
   const [dataProcessing, setDataProcessing] = useState(false);
   const [shareWithPsychologist, setShare] = useState(false);
   const [crisisNotify, setCrisisNotify] = useState(false);

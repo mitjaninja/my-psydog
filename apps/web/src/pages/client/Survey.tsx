@@ -5,7 +5,7 @@ import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { GuiltAnswer, SurveyAnswerBody, SurveyAnswerResponse } from '@psydog/shared';
 import { Character } from '@/components/Character';
-import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
+import { Actions, ErrorNote, Hint, Screen, useScrollTopOn } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -69,6 +69,7 @@ export function Survey() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const [step, setStep] = useState(0);
+  useScrollTopOn(step);
   const [guilt, setGuilt] = useState<GuiltAnswer | null>(null);
   const [ease, setEase] = useState<number | null>(null);
   const [change, setChange] = useState('');

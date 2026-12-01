@@ -5,6 +5,7 @@ import {
   miniApp,
   openTelegramLink,
   retrieveRawInitData,
+  swipeBehavior,
   viewport,
 } from '@telegram-apps/sdk-react';
 
@@ -32,10 +33,19 @@ export function initTelegram(): boolean {
   miniApp.ready.ifAvailable();
   // Системная кнопка «Назад» в шапке; показываем её на внутренних экранах (TelegramBackButton)
   backButton.mount.ifAvailable();
+  // Прокрутка вверх внутри #root не должна сворачивать приложение свайпом вниз
+  swipeBehavior.mount.ifAvailable();
+  swipeBehavior.disableVertical.ifAvailable();
 
   const [mounted, mounting] = viewport.mount.ifAvailable();
   if (mounted) {
-    void mounting.then(() => viewport.expand.ifAvailable()).catch(() => undefined);
+    void mounting
+      .then(() => {
+        viewport.expand.ifAvailable();
+        // --tg-viewport-stable-height: по ней #root занимает ровно видимую часть экрана
+        viewport.bindCssVars.ifAvailable();
+      })
+      .catch(() => undefined);
   }
 
   rawInitData = retrieveRawInitData();
