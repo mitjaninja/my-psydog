@@ -128,7 +128,8 @@ export function registerClientRoutes(app: FastifyInstance, deps: ClientRouteDeps
         clientId: client.id,
         practiceId: practice.id,
         noteEnc: note ? encryptNote(note, notesKey) : null,
-        shareNote: Boolean(note) && body.shareNote,
+        // Без психолога показывать некому (шаг 25)
+        shareNote: Boolean(note) && body.shareNote && Boolean(client.psychologistId),
       },
     });
     const after = computeScales(await recentNeeds(prisma, client.id))[practice.need];

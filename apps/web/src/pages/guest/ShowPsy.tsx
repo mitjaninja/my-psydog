@@ -13,6 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/lib/api';
 import { openTgLink } from '@/lib/telegram';
+import { useMe } from '@/lib/me';
 
 const ENVELOPE = `<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><path d="M14.2 3H9.8C5.65 3 3.58 3 2.29 4.32 1 5.64 1 7.76 1 12s0 6.36 1.29 7.68C3.58 21 5.65 21 9.8 21h4.4c4.15 0 6.22 0 7.51-1.32C23 18.36 23 16.24 23 12s0-6.36-1.29-7.68C20.42 3 18.35 3 14.2 3Z" opacity=".5"/><path d="M19.13 8.03a.82.82 0 0 0-1.06-1.27l-2.37 1.98c-1.03.86-1.74 1.45-2.34 1.84-.58.37-.98.5-1.36.5-.38 0-.77-.13-1.36-.5-.6-.39-1.31-.98-2.34-1.84L5.93 6.77a.82.82 0 1 0-1.06 1.26l2.42 2.02c.97.81 1.76 1.47 2.46 1.92.73.47 1.43.76 2.25.76.81 0 1.52-.3 2.25-.76.7-.45 1.49-1.11 2.46-1.92l2.42-2.02Z"/></g></svg>`;
 
@@ -120,6 +121,7 @@ export function ShowPsy() {
 
 export function ShowPsySent() {
   const navigate = useNavigate();
+  const isClient = useMe().data?.role === 'CLIENT';
   return (
     <Screen>
       <Character mood="JOYFUL" waving size={240} />
@@ -130,10 +132,16 @@ export function ShowPsySent() {
         предложит напомнить.
       </Hint>
       <Actions>
-        {/* Подарочная практика, если она ещё есть; если нет — экран сам скажет об этом бережно */}
-        <Button size="block" onClick={() => navigate('/guest')}>
-          К Пушку
-        </Button>
+        {/* Уже живёт с Пушком (шаг 25) — домой; иначе можно начать, не дожидаясь психолога */}
+        {isClient ? (
+          <Button size="block" onClick={() => navigate('/home')}>
+            К Пушку
+          </Button>
+        ) : (
+          <Button size="block" onClick={() => navigate('/start-solo')}>
+            Начать, не дожидаясь психолога
+          </Button>
+        )}
         <CrisisButton guest />
       </Actions>
     </Screen>

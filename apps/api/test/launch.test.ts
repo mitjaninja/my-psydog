@@ -89,7 +89,7 @@ test('день запуска: каждому своя дорожка, один 
   assert.match(textFor(2), /твой психолог уже здесь/);
   const inv = buttonFor(2);
   assert.ok(inv && 'webApp' in inv && /startapp=inv_/.test(inv.webApp));
-  assert.match(textFor(3), /Пока он живёт только с психологами/);
+  assert.match(textFor(3), /может жить у тебя и без психолога/);
   for (const tg of [4, 5]) assert.match(textFor(tg), /Кабинет психолога открыт и бесплатный/);
   assert.match(String(JSON.stringify(buttonFor(4))), /startapp=psy/);
   for (const tg of [7, 8, 500]) assert.equal(textFor(tg), '');

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ClientSettings, SettingsBody } from '@psydog/shared';
 import { ReminderPicker } from '@/components/ReminderPicker';
@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
+import { useMe } from '@/lib/me';
 
 export function Settings() {
   const settings = useQuery({
@@ -34,6 +35,7 @@ export function Settings() {
   });
   const [hour, setHour] = useState<number | null>(null);
   const navigate = useNavigate();
+  const me = useMe();
   const qc = useQueryClient();
 
   useEffect(() => {
@@ -83,6 +85,27 @@ export function Settings() {
           {save.isError && <ErrorNote />}
         </CardContent>
       </Card>
+
+      {/* Шаг 25: без психолога — подключить его можно в любой момент */}
+      {me.data?.client && !me.data.client.hasPsychologist && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Психолог</CardTitle>
+            <CardDescription>
+              Пушок живёт у тебя и без психолога. Если захочешь, психолога можно подключить - он
+              увидит сводку только с твоего согласия.
+            </CardDescription>
+          </CardHeader>
+          <CardFooter className="flex flex-col gap-2 border-t-0 bg-transparent pb-4">
+            <Button asChild size="block" variant="outline">
+              <Link to="/show-psy">У меня есть психолог</Link>
+            </Button>
+            <Button asChild size="block" variant="ghost" className="text-muted-foreground">
+              <Link to="/how-to-choose">Как выбрать психолога</Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      )}
 
       {settings.data?.quoteConsent && (
         <Card>

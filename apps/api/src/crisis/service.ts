@@ -21,6 +21,8 @@ export async function recordCrisis(
   const event = await prisma.crisisEvent.create({ data: { clientId: client.id, source } });
   if (source !== 'button') return { notified: false };
 
+  // Без психолога сообщать некому — кризисный экран с телефонами помощи остаётся (шаг 25)
+  if (!client.psychologistId) return { notified: false };
   const consent = await prisma.consent.findFirst({
     where: { clientId: client.id, type: 'crisis_notify', revokedAt: null },
   });
@@ -30,7 +32,10 @@ export async function recordCrisis(
     where: { id: client.psychologistId },
     include: { user: true },
   });
-  const notified = await notifier.send(psychologist.user.tgId, crisisMessage(client.alias));
+  const notified = await notifier.send(
+    psychologist.user.tgId,
+    crisisMessage(client.alias ?? 'Клиент'),
+  );
   if (notified) {
     await prisma.crisisEvent.update({ where: { id: event.id }, data: { notified: true } });
   }

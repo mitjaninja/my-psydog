@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { usePractice } from '@/lib/client';
+import { useMe } from '@/lib/me';
 
 export function Practice() {
   const { id = '' } = useParams();
@@ -20,6 +21,8 @@ export function Practice() {
   const navigate = useNavigate();
   const qc = useQueryClient();
   const onNote = useCallback((n: string) => setNote(n), []);
+  // Без психолога показывать заметку некому (шаг 25)
+  const withPsy = useMe().data?.client?.hasPsychologist ?? false;
 
   const done = useMutation({
     mutationFn: () => {
@@ -71,13 +74,15 @@ export function Practice() {
         </Card>
       )}
       <PracticeInput practice={p} onChange={onNote} />
-      <CheckboxRow
-        checked={shareNote}
-        onChange={setShareNote}
-        className="bg-transparent p-0 has-[[data-state=checked]]:ring-0"
-      >
-        Показать заметку психологу
-      </CheckboxRow>
+      {withPsy && (
+        <CheckboxRow
+          checked={shareNote}
+          onChange={setShareNote}
+          className="bg-transparent p-0 has-[[data-state=checked]]:ring-0"
+        >
+          Показать заметку психологу
+        </CheckboxRow>
+      )}
       <Actions>
         <Button size="block" disabled={done.isPending} onClick={() => done.mutate()}>
           Готово

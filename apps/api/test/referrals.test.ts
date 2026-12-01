@@ -142,7 +142,7 @@ test('ссылку открыли два психолога: клиент свя
   });
   assert.equal(again.statusCode, 409);
   const client = await prisma.client.findFirstOrThrow({ include: { psychologist: true } });
-  assert.equal(client.psychologist.displayName, `Психолог ${PSY2}`);
+  assert.equal(client.psychologist?.displayName, `Психолог ${PSY2}`);
 });
 
 test('чужой психолог не может пригласить по коду, который сам не открывал', async () => {

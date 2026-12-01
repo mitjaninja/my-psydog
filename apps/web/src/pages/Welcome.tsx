@@ -69,12 +69,15 @@ export function Welcome() {
       <Character mood="CALM" size={150} />
       <Card className="text-base">
         <CardContent>
-          Здесь живёт Пушок - малыш, о котором можно заботиться между встречами с психологом. Чтобы
-          познакомиться с ним, попроси у своего психолога ссылку-приглашение.
+          Здесь живёт Пушок - малыш, о котором можно заботиться. Можно начать самому или вместе со
+          своим психологом - по его ссылке-приглашению.
         </CardContent>
       </Card>
       <Actions>
-        <Button size="block" variant="secondary" onClick={() => setIsPsychologist(true)}>
+        <Button size="block" onClick={() => navigate('/start-solo')}>
+          Познакомиться с Пушком
+        </Button>
+        <Button size="block" variant="outline" onClick={() => setIsPsychologist(true)}>
           Я психолог
         </Button>
       </Actions>

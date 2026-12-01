@@ -19,7 +19,12 @@ export function registerMeRoutes(app: FastifyInstance, deps: { prisma: PrismaCli
       role: user.role,
       startParam: tg.startParam,
       psychologist: psychologist ? { displayName: psychologist.displayName } : null,
-      client: client ? { onboardedAt: client.onboardedAt?.toISOString() ?? null } : null,
+      client: client
+        ? {
+            onboardedAt: client.onboardedAt?.toISOString() ?? null,
+            hasPsychologist: Boolean(client.psychologistId),
+          }
+        : null,
     };
   });
 }

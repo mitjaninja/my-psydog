@@ -20,6 +20,7 @@ import { CharacterDemo } from './pages/dev/CharacterDemo';
 import { GuestDone, GuestHello, GuestNext, GuestPractice } from './pages/guest/Guest';
 import { ShowPsy, ShowPsySent } from './pages/guest/ShowPsy';
 import { HowToChoose, NoPsy } from './pages/guest/NoPsy';
+import { StartSolo } from './pages/guest/StartSolo';
 import { PsyFromClient } from './pages/psychologist/FromClient';
 import { PsyStart } from './pages/psychologist/PsyStart';
 
@@ -49,6 +50,7 @@ export function App() {
       <Route path="/show-psy/sent" element={<ShowPsySent />} />
       <Route path="/from-client" element={<PsyFromClient />} />
       <Route path="/no-psy" element={<NoPsy />} />
+      <Route path="/start-solo" element={<StartSolo />} />
       <Route path="/how-to-choose" element={<HowToChoose />} />
       <Route path="/p/clients" element={<PsyClients />} />
       <Route path="/p/invite" element={<PsyInvite />} />

@@ -2,7 +2,14 @@
 // Логика отдельно от grammy: функции возвращают ответы-данные, их легко проверить в тестах.
 import { randomBytes } from 'node:crypto';
 import type { LeadBranch, Prisma, PrismaClient } from '@prisma/client';
-import { CRISIS_CONTACTS, EMERGENCY, GIFT_START, NO_PSY_START, PSY_START } from '@psydog/shared';
+import {
+  CRISIS_CONTACTS,
+  EMERGENCY,
+  GIFT_START,
+  NO_PSY_START,
+  PSY_START,
+  SOLO_START,
+} from '@psydog/shared';
 import { DAY_MS } from '../lib/dates.js';
 
 export const CRISIS_LABEL = 'Мне очень плохо';
@@ -143,25 +150,33 @@ function branchReplies(branch: LeadBranch, refCode: string, deps: FunnelDeps): B
     return [
       {
         text:
-          'Здорово! Я живу вместе с психологом: ты делаешь небольшие практики, а он видит бережную сводку.\n\n' +
+          'Здорово! С психологом ещё лучше: ты делаешь небольшие практики, а он видит бережную сводку.\n\n' +
           'Вот готовое сообщение - его можно переслать своему психологу.',
       },
       {
         text: `${PSY_MESSAGE}\n${link}`,
         buttons: [[{ text: 'Переслать психологу', url: share }], change],
       },
+      // Шаг 25: не ждать психолога — он подключится, когда откроет ссылку
+      {
+        text: 'А начать можно уже сейчас - психолог подключится, когда откроет ссылку.',
+        buttons: [
+          [{ text: 'Познакомиться с Пушком', webApp: `${deps.webAppUrl}?startapp=${SOLO_START}` }],
+        ],
+      },
     ];
   }
   if (branch === 'NO_PSY') {
     return [
       {
+        // Шаг 25: Пушок может жить у человека и без психолога; психолога можно подключить позже
         text:
-          'Это нормально. Я работаю вместе со специалистом, чтобы рядом всегда был кто-то живой.\n\n' +
-          'Записал тебя в лист ожидания - напишу, когда появятся новые психологи или режим без психолога.\n\n' +
-          'А пока можно посмотреть, как выбрать психолога.',
-        // Ф5: экран «Психолога пока нет» в Mini App — «Как выбрать психолога» и лист ожидания
+          'Это нормально. Я могу жить у тебя и без психолога: короткие практики на пару минут, ' +
+          'без оценок и упрёков. А если психолог появится - его можно будет подключить.\n\n' +
+          'Пушок не заменяет терапию и экстренную помощь.',
         buttons: [
-          [{ text: 'Что можно сделать', webApp: `${deps.webAppUrl}?startapp=${NO_PSY_START}` }],
+          [{ text: 'Познакомиться с Пушком', webApp: `${deps.webAppUrl}?startapp=${SOLO_START}` }],
+          [{ text: 'Как выбрать психолога', webApp: `${deps.webAppUrl}?startapp=${NO_PSY_START}` }],
           change,
         ],
       },

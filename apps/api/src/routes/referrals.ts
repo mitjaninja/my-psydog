@@ -53,10 +53,17 @@ export function registerReferralRoutes(
       prisma.lead.findMany({ where: { refCode: { in: codes }, tgId: { not: psyTgId } } }),
       prisma.invite.findMany({ where: { psychologistId, refCode: { in: codes } } }),
     ]);
+    // Уже связан с психологом или сам психолог — карточки нет. Клиент без психолога (шаг 25) — есть.
     const clients = new Set(
       (
         await prisma.user.findMany({
-          where: { tgId: { in: leads.map((l) => l.tgId) }, role: { not: null } },
+          where: {
+            tgId: { in: leads.map((l) => l.tgId) },
+            OR: [
+              { role: 'PSYCHOLOGIST' },
+              { role: 'CLIENT', client: { psychologistId: { not: null } } },
+            ],
+          },
           select: { tgId: true },
         })
       ).map((u) => u.tgId),

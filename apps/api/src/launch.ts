@@ -1,7 +1,7 @@
 // Шаг 19 (Ф6): день запуска. Каждого из листа ожидания ведём своей дорожкой, а не одной рассылкой.
 // Один раз каждому, порциями (лимиты Телеграма), отписавшимся (/stop) — ничего.
 import type { Lead, PrismaClient } from '@prisma/client';
-import { NO_PSY_START, PSY_START } from '@psydog/shared';
+import { PSY_START, SOLO_START } from '@psydog/shared';
 import { PSY_MESSAGE, shareUrl, track, type BotReply } from './bot/funnel.js';
 
 export type LaunchSegment =
@@ -50,8 +50,11 @@ export function launchMessage(
     case 'NOT_SENT_TO_PSY': {
       const { link, share } = shareUrl(links.botUsername, lead.refCode);
       return {
-        text: `Пушок родился! Перешли это своему психологу - он сможет пригласить тебя.\n\n${PSY_MESSAGE}\n${link}`,
-        buttons: [[{ text: 'Переслать психологу', url: share }]],
+        text: `Пушок родился! Перешли это своему психологу - он сможет пригласить тебя. А начать можно уже сейчас.\n\n${PSY_MESSAGE}\n${link}`,
+        buttons: [
+          [{ text: 'Переслать психологу', url: share }],
+          [{ text: 'Познакомиться с Пушком', webApp: `${links.webAppUrl}?startapp=${SOLO_START}` }],
+        ],
       };
     }
     case 'PSY_CONNECTED':
@@ -68,9 +71,10 @@ export function launchMessage(
       };
     case 'NO_PSY':
       return {
-        text: 'Пушок родился. Пока он живёт только с психологами - вот что можно сделать сейчас.',
+        // Шаг 25: Пушок живёт и без психолога
+        text: 'Пушок родился! Теперь он может жить у тебя и без психолога. Познакомимся?',
         buttons: [
-          [{ text: 'Что можно сделать', webApp: `${links.webAppUrl}?startapp=${NO_PSY_START}` }],
+          [{ text: 'Познакомиться с Пушком', webApp: `${links.webAppUrl}?startapp=${SOLO_START}` }],
         ],
       };
     case 'PSY_CABINET':

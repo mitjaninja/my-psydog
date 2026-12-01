@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { GIFT_LIMIT, type GuestBranchBody, type GuestState } from '@psydog/shared';
+import type { GuestState } from '@psydog/shared';
 import { Character } from '@/components/Character';
 import { CrisisButton } from '@/components/CrisisButton';
 import { ScaleBar } from '@/components/NeedScales';
@@ -15,7 +15,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { formatDayMonth } from '@/lib/format';
-import { closeApp } from '@/lib/telegram';
 
 const KEY = ['guest'];
 const noop = () => undefined;
@@ -59,7 +58,7 @@ export function GuestHello() {
         <p className="text-lg">
           {s.nextAt
             ? `Следующая практика в подарок откроется ${formatDayMonth(s.nextAt.slice(0, 10))}. Пушок будет ждать.`
-            : 'Подарочные практики уже открыты. Дальше Пушок живёт вместе с психологом.'}
+            : 'Подарочные практики уже открыты. Дальше можно познакомиться с Пушком по-настоящему.'}
         </p>
       )}
       <Actions>
@@ -164,31 +163,10 @@ export function GuestDone() {
   );
 }
 
-const BRANCHES: { branch: GuestBranchBody['branch']; label: string }[] = [
-  { branch: 'HAS_PSY', label: 'У меня есть психолог' },
-  { branch: 'NO_PSY', label: 'Психолога пока нет' },
-  { branch: 'PSYCHOLOGIST', label: 'Я психолог' },
-];
-
 export function GuestNext() {
-  const guest = useGuest();
   const navigate = useNavigate();
-  const [sentToChat, setSentToChat] = useState(false);
-  // «Есть психолог» — «Покажи Пушка психологу» (Ф4), «Пока нет» — «Психолога пока нет» (Ф5).
-  // «Я психолог» продолжается анкетой в чате: Mini App закрываем, чтобы человек сразу её увидел.
-  const choose = useMutation({
-    mutationFn: (body: GuestBranchBody) =>
-      api('/guest/branch', { method: 'POST', body: JSON.stringify(body) }),
-    onSuccess: () => {
-      if (!closeApp()) setSentToChat(true);
-    },
-  });
-  const pick = (branch: GuestBranchBody['branch']) => {
-    if (branch === 'HAS_PSY') navigate('/show-psy');
-    else if (branch === 'NO_PSY') navigate('/no-psy');
-    else choose.mutate({ branch });
-  };
-
+  // Шаг 25: Пушок может жить у человека и без психолога — начать сразу, позвать своего психолога
+  // или открыть кабинет психолога
   return (
     <Screen>
       <Eyebrow>Пушок / что дальше</Eyebrow>
@@ -197,35 +175,23 @@ export function GuestNext() {
         Пушок рад, что ты заглянул(а)
       </h1>
       <p className="text-lg">
-        Чтобы он жил у тебя, нужен психолог: рядом всегда должен быть кто-то живой.
+        Хочешь, чтобы он жил у тебя? Можно начать сразу - самому или вместе со своим психологом.
       </p>
-      {guest.data && (
-        <div>
-          <Badge>
-            Подарков осталось: {guest.data.giftsLeft} из {GIFT_LIMIT}
-          </Badge>
-        </div>
-      )}
-      {sentToChat ? (
-        <Card className="text-lg">
-          <CardContent>Ответ уже ждёт тебя в чате с Пушком.</CardContent>
-        </Card>
-      ) : (
-        <div className="flex flex-col gap-2">
-          {BRANCHES.map(({ branch, label }, i) => (
-            <Button
-              key={branch}
-              size="block"
-              variant={i === 0 ? 'default' : 'outline'}
-              disabled={choose.isPending}
-              onClick={() => pick(branch)}
-            >
-              {label}
-            </Button>
-          ))}
-          {choose.isError && <ErrorNote />}
-        </div>
-      )}
+      <div className="flex flex-col gap-2">
+        <Button size="block" onClick={() => navigate('/start-solo')}>
+          Познакомиться с Пушком
+        </Button>
+        <Button size="block" variant="outline" onClick={() => navigate('/show-psy')}>
+          У меня есть психолог
+        </Button>
+        <Button
+          size="block"
+          variant="outline"
+          onClick={() => navigate('/welcome', { state: { psychologist: true } })}
+        >
+          Я психолог
+        </Button>
+      </div>
       <Hint className="text-center">Это приложение не заменяет терапию и экстренную помощь.</Hint>
       <Actions>
         <CrisisButton guest />

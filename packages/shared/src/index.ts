@@ -14,7 +14,7 @@ export interface MeResponse {
   role: Role | null;
   startParam: string | null;
   psychologist: { displayName: string } | null;
-  client: { onboardedAt: string | null } | null;
+  client: { onboardedAt: string | null; hasPsychologist: boolean } | null;
 }
 
 // --- Роли и приглашения ---
@@ -35,6 +35,10 @@ export interface CreateInviteResponse {
 }
 
 export const acceptInviteResponse = z.object({ psychologistName: z.string() });
+/** Клиент без психолога подключает психолога по приглашению (шаг 25): отдельное согласие. */
+export const acceptInviteBody = z
+  .object({ shareWithPsychologist: z.literal(true).optional() })
+  .optional();
 export type AcceptInviteResponse = z.infer<typeof acceptInviteResponse>;
 
 export interface InvitePreview {
@@ -109,9 +113,10 @@ export const timezone = z.string().refine((tz) => {
 
 export const onboardingBody = z.object({
   consents: z.object({
-    // Оба первых согласия обязательны: без них приложение не работает с психологом
+    // Обработка данных обязательна всегда; «психолог видит сводку» — обязательно, только если
+    // психолог есть (шаг 25: без психолога это согласие не спрашиваем)
     dataProcessing: z.literal(true),
-    shareWithPsychologist: z.literal(true),
+    shareWithPsychologist: z.boolean(),
     crisisNotify: z.boolean(),
   }),
   reminderHour,
@@ -322,6 +327,11 @@ export interface SurveyAnswerResponse {
 // --- Карточка настроения для сторис (шаг 22, Ф9) ---
 export const MOOD_CARD_EVENTS = ['mood_card_opened', 'mood_card_shared'] as const;
 export const clientEventBody = z.object({ name: z.enum(MOOD_CARD_EVENTS) });
+
+// --- Клиент без психолога (шаг 25) ---
+
+/** startapp «Познакомиться с Пушком» — начать самому, без психолога. */
+export const SOLO_START = 'solo';
 
 // --- Кабинет психолога бесплатный, без пилота (шаг 24) ---
 

@@ -31,13 +31,15 @@ test('Mini App: «Встать в лист ожидания» — ветка «�
   assert.equal(r.waitlist, 1);
 });
 
-test('бот «Пока нет»: лист ожидания и кнопка «Что можно сделать» в Mini App', async () => {
+test('бот «Пока нет»: Пушок может жить и без психолога — «Познакомиться», «Как выбрать психолога»', async () => {
   const r = await handleCallback(deps, BigInt(TG), 'br:NO_PSY');
-  assert.match(r.map((x) => x.text).join('\n'), /как выбрать психолога/);
-  const open = buttons(r).find((b) => b.text === 'Что можно сделать');
-  assert.ok(open && 'webApp' in open && open.webApp === 'https://app.example?startapp=nopsy');
-  const lead = await prisma.lead.findUniqueOrThrow({ where: { tgId: BigInt(TG) } });
-  assert.ok(lead.waitlistAt);
+  const text = r.map((x) => x.text).join('\n');
+  assert.match(text, /без психолога/);
+  assert.match(text, /не заменяет терапию/);
+  const solo = buttons(r).find((b) => b.text === 'Познакомиться с Пушком');
+  assert.ok(solo && 'webApp' in solo && solo.webApp === 'https://app.example?startapp=solo');
+  const guide = buttons(r).find((b) => b.text === 'Как выбрать психолога');
+  assert.ok(guide && 'webApp' in guide && guide.webApp === 'https://app.example?startapp=nopsy');
   // Контакта Дианы в продукте нет
   assert.doesNotMatch(JSON.stringify(r), /diokzv|Диан/);
 });

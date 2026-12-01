@@ -50,7 +50,7 @@ test('психолог регистрируется, создаёт ссылку
 
   const client = await prisma.client.findFirstOrThrow({ include: { psychologist: true } });
   assert.equal(client.alias, 'А., вторник');
-  assert.equal(client.psychologist.displayName, 'Мария');
+  assert.equal(client.psychologist?.displayName, 'Мария');
 
   const psyMe = (await app.inject({ url: '/api/me', headers: as(100) })).json();
   assert.equal(psyMe.role, 'PSYCHOLOGIST');

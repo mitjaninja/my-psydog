@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { api } from '@/lib/api';
+import { useMe } from '@/lib/me';
 import { cn } from '@/lib/utils';
 
 const STEPS = 5;
@@ -26,11 +27,17 @@ export function Onboarding() {
   const [reminderHour, setReminderHour] = useState<number | null>(20);
   const navigate = useNavigate();
   const qc = useQueryClient();
+  // Шаг 25: без психолога согласия про психолога не спрашиваем
+  const withPsy = useMe().data?.client?.hasPsychologist ?? true;
 
   const finish = useMutation({
     mutationFn: () => {
       const body: OnboardingBody = {
-        consents: { dataProcessing: true, shareWithPsychologist: true, crisisNotify },
+        consents: {
+          dataProcessing: true,
+          shareWithPsychologist: withPsy,
+          crisisNotify: withPsy && crisisNotify,
+        },
         reminderHour,
         timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       };
@@ -42,7 +49,7 @@ export function Onboarding() {
     },
   });
 
-  const consentsOk = dataProcessing && shareWithPsychologist;
+  const consentsOk = dataProcessing && (!withPsy || shareWithPsychologist);
   const next = () => setStep((s) => Math.min(s + 1, STEPS - 1));
 
   return (
@@ -111,20 +118,24 @@ export function Onboarding() {
           >
             Я согласен(на) на обработку данных о моём состоянии
           </CheckboxRow>
-          <CheckboxRow
-            checked={shareWithPsychologist}
-            onChange={setShare}
-            note="Обязательно для работы с психологом. Заметки психолог видит, только если ты сам(а) отметишь «показать психологу»."
-          >
-            Я согласен(на), чтобы психолог видел(а) сводку по практикам
-          </CheckboxRow>
-          <CheckboxRow
-            checked={crisisNotify}
-            onChange={setCrisisNotify}
-            note="По желанию. Психолог получит короткое сообщение без подробностей."
-          >
-            Сообщить психологу, если я нажму «Мне очень плохо»
-          </CheckboxRow>
+          {withPsy && (
+            <>
+              <CheckboxRow
+                checked={shareWithPsychologist}
+                onChange={setShare}
+                note="Обязательно для работы с психологом. Заметки психолог видит, только если ты сам(а) отметишь «показать психологу»."
+              >
+                Я согласен(на), чтобы психолог видел(а) сводку по практикам
+              </CheckboxRow>
+              <CheckboxRow
+                checked={crisisNotify}
+                onChange={setCrisisNotify}
+                note="По желанию. Психолог получит короткое сообщение без подробностей."
+              >
+                Сообщить психологу, если я нажму «Мне очень плохо»
+              </CheckboxRow>
+            </>
+          )}
           <Hint>Это приложение не заменяет терапию и экстренную помощь.</Hint>
         </>
       )}

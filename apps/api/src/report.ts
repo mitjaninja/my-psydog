@@ -19,6 +19,8 @@ export interface MarketingReport {
   crisisFromBot: number;
   psychologists: { total: number; fromClients: number; fromColleagues: number };
   clientsJoined: number;
+  /** Из них начали сами, без психолога (шаг 25). */
+  soloClients: number;
 }
 
 function count(items: string[]) {
@@ -59,6 +61,9 @@ export async function marketingReport(
     prisma.survey.count({ where: { completedAt: period } }),
     prisma.survey.count({ where: { completedAt: period, guilt: 'OFTEN' } }),
   ]);
+  const soloClients = await prisma.client.count({
+    where: { createdAt: period, psychologistId: null },
+  });
 
   // Откуда пришли психологи — по первой метке их лида
   const psyLeads = await prisma.lead.findMany({
@@ -90,6 +95,7 @@ export async function marketingReport(
       fromColleagues: psyLeads.filter((l) => l.source?.startsWith('ref_')).length,
     },
     clientsJoined,
+    soloClients,
   };
 }
 
@@ -122,7 +128,7 @@ export function formatReport(r: MarketingReport): string {
     `Кабинетов психологов создано: ${r.psychologists.total}`,
     `  от клиентов (cl_): ${r.psychologists.fromClients}`,
     `  от коллег (ref_): ${r.psychologists.fromColleagues}`,
-    `Клиентов приняли приглашение: ${r.clientsJoined}`,
+    `Новых клиентов: ${r.clientsJoined}, из них без психолога: ${r.soloClients}`,
   ].join('\n');
 }
 

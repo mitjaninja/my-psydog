@@ -2,7 +2,9 @@ import { randomBytes } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type { PrismaClient } from '@prisma/client';
 import {
+  acceptInviteBody,
   acceptInviteResponse,
+  CONSENT_VERSION,
   createInviteBody,
   registerPsychologistBody,
   type CreateInviteResponse,
@@ -60,7 +62,16 @@ export function registerInviteRoutes(
   });
 
   app.post<{ Params: { code: string } }>('/api/invites/:code/accept', async (request) => {
-    requireNoRole(request);
+    // Шаг 25: клиент без психолога может подключить психолога — с отдельным согласием на сводку
+    const solo =
+      request.user.role === 'CLIENT'
+        ? await prisma.client.findUnique({ where: { userId: request.user.id } })
+        : null;
+    if (solo?.psychologistId) throw new HttpError(409, 'role_already_set');
+    if (!solo) requireNoRole(request);
+    const body = acceptInviteBody.parse(request.body ?? undefined);
+    if (solo && !body?.shareWithPsychologist) throw new HttpError(400, 'consent_required');
+
     const invite = await prisma.invite.findUnique({ where: { code: request.params.code } });
     if (!invite) throw new HttpError(404, 'invite_not_found');
     if (invite.usedAt) throw new HttpError(409, 'invite_used');
@@ -73,6 +84,19 @@ export function registerInviteRoutes(
         data: { usedAt: new Date() },
       });
       if (claimed.count === 0) throw new HttpError(409, 'invite_used');
+      if (solo) {
+        await tx.client.update({
+          where: { id: solo.id },
+          data: { psychologistId: invite.psychologistId, alias: invite.alias },
+        });
+        // Уже прошёл онбординг без психолога — согласие на сводку берём здесь
+        if (solo.onboardedAt) {
+          await tx.consent.create({
+            data: { clientId: solo.id, type: 'share_with_psychologist', version: CONSENT_VERSION },
+          });
+        }
+        return;
+      }
       await tx.user.update({ where: { id: request.user.id }, data: { role: 'CLIENT' } });
       await tx.client.create({
         data: {
@@ -84,6 +108,7 @@ export function registerInviteRoutes(
     });
 
     if (invite.refCode) await track(prisma, request.user.tgId, 'client_ref_invite_accepted');
+    if (solo) await track(prisma, request.user.tgId, 'solo_connected_psychologist');
     const psychologist = await prisma.psychologist.findUniqueOrThrow({
       where: { id: invite.psychologistId },
     });

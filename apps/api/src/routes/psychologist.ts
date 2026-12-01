@@ -49,7 +49,7 @@ export function registerPsychologistRoutes(
         (d): d is Date => Boolean(d),
       );
       const last = times.sort((a, b) => b.getTime() - a.getTime())[0];
-      return { id: c.id, alias: c.alias, lastActivityAt: last?.toISOString() ?? null };
+      return { id: c.id, alias: c.alias ?? 'Клиент', lastActivityAt: last?.toISOString() ?? null };
     });
   });
 
@@ -92,7 +92,7 @@ export function registerPsychologistRoutes(
       return {
         client: {
           id: client.id,
-          alias: client.alias,
+          alias: client.alias ?? 'Клиент',
           onboarded: Boolean(client.onboardedAt),
           timezone: client.timezone,
         },

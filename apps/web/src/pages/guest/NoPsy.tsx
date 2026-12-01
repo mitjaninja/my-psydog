@@ -2,19 +2,16 @@
 // не бросаем: лист ожидания, «Как выбрать психолога», позже — каталог психологов (P2).
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { NoPsyState } from '@psydog/shared';
 import { Character } from '@/components/Character';
 import { CrisisButton } from '@/components/CrisisButton';
 import { NoteQuote } from '@/components/NoteQuote';
-import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
+import { Actions, Hint, Screen } from '@/components/layout';
+import { useMe } from '@/lib/me';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/utils';
-
-const KEY = ['guest', 'no-psy'];
 
 function trackScreen(name: 'no_psy_screen' | 'guide_opened') {
   void api('/guest/events', { method: 'POST', body: JSON.stringify({ name }) }).catch(() => {});
@@ -51,12 +48,8 @@ function Option({
 
 export function NoPsy() {
   const navigate = useNavigate();
-  const qc = useQueryClient();
-  const state = useQuery({ queryKey: KEY, queryFn: () => api<NoPsyState>('/guest/no-psy') });
-  const join = useMutation({
-    mutationFn: () => api<NoPsyState>('/guest/waitlist', { method: 'POST' }),
-    onSuccess: (s) => qc.setQueryData(KEY, s),
-  });
+  // Уже живёт с Пушком без психолога (пришёл из настроек) — карточку «начать» не показываем
+  const isClient = useMe().data?.role === 'CLIENT';
   useEffect(() => trackScreen('no_psy_screen'), []);
 
   return (
@@ -65,29 +58,21 @@ export function NoPsy() {
       <Character mood="CALM" size={160} />
       <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">Психолога пока нет</h1>
       <p className="text-lg">
-        Это нормально. Пушок работает вместе со специалистом, чтобы рядом всегда был кто-то живой.
+        Это нормально. Пушок может жить у тебя и без психолога, а психолога можно найти и подключить
+        позже.
       </p>
 
-      <Option
-        title="Лист ожидания"
-        text="Напишем, если появится режим без психолога или новые психологи в пилоте."
-      >
-        {state.data?.waitlistAt ? (
-          <p className="text-base">
-            Ты в листе ожидания. Пушок напишет в чат, когда будет что рассказать.
-          </p>
-        ) : (
-          <Button
-            size="block"
-            variant="outline"
-            disabled={!state.data || join.isPending}
-            onClick={() => join.mutate()}
-          >
-            Встать в лист ожидания
+      {/* Шаг 25: вместо листа ожидания — начать сразу */}
+      {!isClient && (
+        <Option
+          title="Пушок без психолога"
+          text="Короткие практики на пару минут, без оценок и упрёков. Бесплатно."
+        >
+          <Button size="block" onClick={() => navigate('/start-solo')}>
+            Познакомиться с Пушком
           </Button>
-        )}
-        {join.isError && <ErrorNote />}
-      </Option>
+        </Option>
+      )}
 
       <Option
         title="Как выбрать психолога"
