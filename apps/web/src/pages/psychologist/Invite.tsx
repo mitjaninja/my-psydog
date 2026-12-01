@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CopyLink } from '@/components/CopyLink';
 import { api } from '@/lib/api';
 
 export function PsyInvite() {
@@ -30,9 +31,11 @@ export function PsyInvite() {
       {create.data ? (
         <>
           <Card>
-            <CardContent className="font-mono text-sm break-all">{create.data.link}</CardContent>
+            <CardContent>
+              <CopyLink link={create.data.link} />
+            </CardContent>
           </Card>
-          <Hint>Ссылка одноразовая и действует 14 дней.</Hint>
+          <Hint>Нажмите на ссылку, чтобы скопировать. Она одноразовая и действует 14 дней.</Hint>
           <Button size="block" onClick={() => share(create.data.link)}>
             <Share2 />
             Поделиться
