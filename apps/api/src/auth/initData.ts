@@ -19,7 +19,10 @@ export function verifyInitData(raw: string, botToken: string): TelegramIdentity 
   try {
     validate(raw, botToken, { expiresIn: INIT_DATA_MAX_AGE_SEC });
   } catch (err) {
-    throw new AuthError(`Invalid init data: ${(err as Error).message}`);
+    // У SignatureInvalidError пустое сообщение — пишем и имя ошибки, чтобы в логе было видно причину
+    // (SignatureInvalidError = BOT_TOKEN на сервере не от того бота, что открыл Mini App)
+    const e = err as Error;
+    throw new AuthError(`Invalid init data: ${e.name}${e.message ? `: ${e.message}` : ''}`);
   }
   const data = parse(raw);
   if (!data.user) throw new AuthError('Init data has no user');
