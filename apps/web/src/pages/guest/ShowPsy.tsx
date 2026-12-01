@@ -60,7 +60,7 @@ export function ShowPsy() {
           <Icon svg={ENVELOPE} className="flex" />
         </span>
       </div>
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Покажи Пушка психологу
       </h1>
       <p className="text-base text-muted-foreground">
@@ -125,7 +125,7 @@ export function ShowPsySent() {
   return (
     <Screen>
       <Character mood="JOYFUL" waving size={240} />
-      <p className="mt-2 text-[36px] leading-none font-bold">Отправлено!</p>
+      <p className="mt-2 text-[32px] leading-none font-bold">Отправлено!</p>
       <p className="text-lg">Как только психолог подключится, Пушок сразу тебе напишет.</p>
       <Hint className="text-base">
         Психолог не обязан ответить быстро. Если он не откроет ссылку за неделю, Пушок один раз

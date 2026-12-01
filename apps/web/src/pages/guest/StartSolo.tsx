@@ -37,7 +37,7 @@ export function StartSolo() {
   return (
     <Screen>
       <Character mood="JOYFUL" waving size={220} />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Пушок будет жить у тебя
       </h1>
       <Card>

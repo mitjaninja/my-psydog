@@ -50,7 +50,7 @@ export function ClientHome() {
 
   return (
     <Screen tabs="client">
-      <h1 className="mt-2 text-[56px] leading-none font-bold tracking-tight">{CHARACTER_NAME}</h1>
+      <h1 className="mt-2 text-[48px] leading-none font-bold tracking-tight">{CHARACTER_NAME}</h1>
       <div className="relative">
         <Character mood={mood} size={190} className="mx-0" />
         {/* Без практики сегодня — мягкое приглашение, без упрёка */}

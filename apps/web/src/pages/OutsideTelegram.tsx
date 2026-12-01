@@ -11,7 +11,7 @@ export function OutsideTelegram() {
   return (
     <Screen>
       <Character mood="JOYFUL" waving size={220} className="mt-4" />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Пушок живёт в Telegram
       </h1>
       <p className="text-lg">

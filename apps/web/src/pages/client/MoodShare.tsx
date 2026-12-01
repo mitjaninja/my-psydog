@@ -76,7 +76,7 @@ export function MoodShare() {
   if (saving && preview) {
     return (
       <Screen>
-        <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">Сохрани картинку</h1>
+        <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">Сохрани картинку</h1>
         <Hint className="text-base">
           Нажми на картинку и подержи, затем выбери «Сохранить». На компьютере - правая кнопка мыши.
         </Hint>
@@ -97,7 +97,7 @@ export function MoodShare() {
   return (
     <Screen>
       <p className="text-sm tracking-[0.2em] text-muted-foreground uppercase">Пушок / сторис</p>
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Поделиться настроением
       </h1>
       <div className="mx-auto aspect-[9/16] w-[220px] overflow-hidden rounded-xl bg-muted shadow-[0_10px_40px_rgba(36,70,111,0.25)]">

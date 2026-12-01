@@ -56,7 +56,7 @@ export function NoPsy() {
     <Screen>
       <Eyebrow>Пушок / без психолога</Eyebrow>
       <Character mood="CALM" size={160} />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">Психолога пока нет</h1>
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">Психолога пока нет</h1>
       <p className="text-lg">
         Это нормально. Пушок может жить у тебя и без психолога, а психолога можно найти и подключить
         позже.
@@ -155,7 +155,7 @@ export function HowToChoose() {
         ))}
       </div>
       {/* Две строки под заголовок на каждом экране — ничего не прыгает */}
-      <h1 className="mt-2 block h-[88px] text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 block h-[76px] text-[38px] leading-none font-bold tracking-tight">
         {page.title}
       </h1>
       <ol className="flex flex-col gap-3 text-lg">

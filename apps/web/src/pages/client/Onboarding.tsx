@@ -17,7 +17,7 @@ import { cn } from '@/lib/utils';
 const STEPS = 5;
 
 // Заголовки всех шагов одной высоты (до трёх строк) — между шагами ничего не прыгает
-const ONB_TITLE = 'block h-[132px] text-[44px] leading-none font-bold tracking-tight';
+const ONB_TITLE = 'block h-[114px] text-[38px] leading-none font-bold tracking-tight';
 
 export function Onboarding() {
   const [step, setStep] = useState(0);

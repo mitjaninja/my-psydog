@@ -33,7 +33,7 @@ export function Screen({
         className,
       )}
     >
-      {title && <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">{title}</h1>}
+      {title && <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">{title}</h1>}
       {children}
       {tabs && <TabBar role={tabs} />}
     </main>

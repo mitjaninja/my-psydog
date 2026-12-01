@@ -46,7 +46,7 @@ export function GuestHello() {
     <Screen>
       <Eyebrow>Пушок / в подарок</Eyebrow>
       <Character mood="JOYFUL" waving size={230} className="mt-4" />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">Привет! Это Пушок</h1>
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">Привет! Это Пушок</h1>
       {!s ? (
         <ErrorNote />
       ) : s.available ? (
@@ -110,7 +110,7 @@ export function GuestPractice() {
         </div>
         <Eyebrow>в подарок</Eyebrow>
       </div>
-      <h1 className="mt-2 text-[56px] leading-[0.92] font-bold tracking-tight">{p.title}</h1>
+      <h1 className="mt-2 text-[48px] leading-[0.92] font-bold tracking-tight">{p.title}</h1>
       <p className="text-lg">{p.summary}</p>
       <Card className="text-lg">
         <CardContent>
@@ -147,7 +147,7 @@ export function GuestDone() {
   return (
     <Screen>
       <Character mood="JOYFUL" size={220} />
-      <p className="mt-2 text-[36px] leading-none font-bold">Пушку стало чуть радостнее</p>
+      <p className="mt-2 text-[32px] leading-none font-bold">Пушку стало чуть радостнее</p>
       <Card>
         <CardContent>
           <ScaleBar need={guest.data?.practice.need ?? 'PLAY'} value={value} />
@@ -171,7 +171,7 @@ export function GuestNext() {
     <Screen>
       <Eyebrow>Пушок / что дальше</Eyebrow>
       <Character mood="CALM" size={160} />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Пушок рад, что ты заглянул(а)
       </h1>
       <p className="text-lg">

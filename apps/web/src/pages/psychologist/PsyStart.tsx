@@ -18,7 +18,7 @@ export function PsyStart() {
   return (
     <Screen>
       <Eyebrow>кабинет / с чего начать</Eyebrow>
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">С чего начать</h1>
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">С чего начать</h1>
       <p className="text-lg">Три шага, чтобы первый клиент начал заботиться о Пушке уже сегодня.</p>
       <Card>
         <CardContent>

@@ -198,7 +198,7 @@ export function SurveyGuilt() {
     <Screen>
       <Eyebrow>Пушок / как тебе</Eyebrow>
       <Character mood="CALM" size={190} className="mt-4" />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Спасибо, что сказал(а)
       </h1>
       <p className="text-lg">
@@ -251,7 +251,7 @@ export function SurveyQuote() {
   return (
     <Screen>
       <Eyebrow>Пушок / как тебе</Eyebrow>
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Можно процитировать тебя?
       </h1>
       <p className="text-lg">

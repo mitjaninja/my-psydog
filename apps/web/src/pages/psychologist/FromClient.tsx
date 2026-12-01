@@ -20,7 +20,7 @@ export function PsyFromClient() {
         Пушок / для психологов
       </p>
       <Character mood="JOYFUL" waving size={160} className="mt-2" />
-      <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">
+      <h1 className="mt-2 text-[38px] leading-none font-bold tracking-tight">
         Ваш клиент хочет делать практики с Пушком
       </h1>
       <Card>
