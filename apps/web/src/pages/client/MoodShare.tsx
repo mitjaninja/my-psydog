@@ -1,17 +1,23 @@
 // Шаг 22 (Ф9): «Поделиться настроением» — картинка для сторис без личных данных. Без бонусов за шеринг.
 import { useEffect, useState } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
+import { Link, Navigate, useLocation } from 'react-router-dom';
 import type { Mood } from '@psydog/shared';
 import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
 import { SHARE_ICON } from '@/components/MoodShareButton';
 import { Button } from '@/components/ui/button';
 import { api } from '@/lib/api';
+import { isInsideTelegram } from '@/lib/telegram';
 import { renderMoodCard, SHARE_MOODS, type ShareMood } from '@/lib/moodCard';
 import { cn } from '@/lib/utils';
 
 function track(name: 'mood_card_opened' | 'mood_card_shared') {
   void api('/client/events', { method: 'POST', body: JSON.stringify({ name }) }).catch(() => {});
 }
+
+// В Telegram (особенно на iPhone) скачивание через <a download> открывает саму картинку
+// вместо приложения, и вернуться оттуда нельзя. Поэтому в Telegram показываем картинку
+// внутри приложения: её можно сохранить долгим нажатием.
+const canDownloadDirectly = () => import.meta.env.DEV || !isInsideTelegram();
 
 function download(blob: Blob) {
   const url = URL.createObjectURL(blob);
@@ -29,6 +35,7 @@ export function MoodShare() {
   const [preview, setPreview] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [error, setError] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => track('mood_card_opened'), []);
   useEffect(() => {
@@ -57,8 +64,35 @@ export function MoodShare() {
     track('mood_card_shared');
     if (navigator.canShare?.({ files: [file] })) {
       await navigator.share({ files: [file] }).catch(() => undefined);
-    } else download(blob);
+    } else save();
   };
+
+  const save = () => {
+    if (!blob) return;
+    if (canDownloadDirectly()) download(blob);
+    else setSaving(true);
+  };
+
+  if (saving && preview) {
+    return (
+      <Screen>
+        <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">Сохрани картинку</h1>
+        <Hint className="text-base">
+          Нажми на картинку и подержи, затем выбери «Сохранить». На компьютере - правая кнопка мыши.
+        </Hint>
+        <img
+          src={preview}
+          alt="Картинка для сторис"
+          className="mx-auto w-[260px] rounded-xl shadow-[0_10px_40px_rgba(36,70,111,0.25)] [-webkit-touch-callout:default]"
+        />
+        <Actions>
+          <Button size="block" onClick={() => setSaving(false)}>
+            Готово
+          </Button>
+        </Actions>
+      </Screen>
+    );
+  }
 
   return (
     <Screen>
@@ -121,7 +155,7 @@ export function MoodShare() {
             variant="outline"
             disabled={!blob}
             onClick={() => {
-              if (blob) download(blob);
+              save();
               track('mood_card_shared');
             }}
           >
@@ -132,6 +166,9 @@ export function MoodShare() {
             Поделиться
           </Button>
         </div>
+        <Button asChild variant="ghost" size="block" className="text-muted-foreground">
+          <Link to="/home">Вернуться к Пушку</Link>
+        </Button>
       </Actions>
     </Screen>
   );
