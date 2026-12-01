@@ -21,9 +21,12 @@ export function startReply(payload: string, webAppUrl: string) {
   const invite = INVITE_RE.test(payload) ? payload : null;
   const url = invite ? `${webAppUrl}?startapp=${invite}` : webAppUrl;
   const text = invite
-    ? 'Привет! Тебя пригласили познакомиться с Пушком - небольшим другом для практик между встречами с психологом. Нажми кнопку ниже.'
+    ? 'Привет! Психолог приглашает тебя делать практики вместе с Пушком. Нажми кнопку ниже, чтобы открыть приглашение.'
     : 'Привет! Здесь живёт Пушок - о нём можно заботиться между встречами с психологом. Нажми кнопку ниже, чтобы открыть его.';
-  return { text, keyboard: new InlineKeyboard().webApp(OPEN_APP_LABEL, url) };
+  return {
+    text,
+    keyboard: new InlineKeyboard().webApp(invite ? 'Открыть приглашение' : OPEN_APP_LABEL, url),
+  };
 }
 
 /** Ответы бота — постепенно (шаг 38): первое сразу, следующие после «печатает…». */

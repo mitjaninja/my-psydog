@@ -4,8 +4,11 @@ export const BOT_USERNAME = import.meta.env.VITE_BOT_USERNAME || 'pushok_care_bo
 // Метка из ссылки (inv_…, gift, cl_…) — переносим в Telegram, только безопасные символы
 const START_PARAM_RE = /^[A-Za-z0-9_-]{1,64}$/;
 
-/** Ссылка, открывающая Mini App бота в Telegram, с той же меткой, если она была. */
+/**
+ * Ссылка на бота в Telegram с той же меткой, если она была (шаг 48: через ?start= —
+ * ссылка /app работает, только если в BotFather заведено приложение с этим коротким именем).
+ */
 export function telegramAppLink(startParam: string | null): string {
-  const base = `https://t.me/${BOT_USERNAME}/app`;
-  return startParam && START_PARAM_RE.test(startParam) ? `${base}?startapp=${startParam}` : base;
+  const base = `https://t.me/${BOT_USERNAME}`;
+  return startParam && START_PARAM_RE.test(startParam) ? `${base}?start=${startParam}` : base;
 }

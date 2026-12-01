@@ -21,7 +21,9 @@ export function generateInviteCode(): string {
 }
 
 export function inviteLink(botUsername: string, code: string): string {
-  return `https://t.me/${botUsername}/app?startapp=inv_${code}`;
+  // Шаг 48: ссылка на бота (?start=), а не на Mini App по короткому имени (/app?startapp=) —
+  // та работает, только если в BotFather заведено приложение «app». Бот отвечает кнопкой приглашения.
+  return `https://t.me/${botUsername}?start=inv_${code}`;
 }
 
 export function registerInviteRoutes(

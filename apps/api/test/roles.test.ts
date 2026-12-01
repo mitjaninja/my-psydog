@@ -27,7 +27,7 @@ test('психолог регистрируется, создаёт ссылку
   assert.equal(inv.statusCode, 200);
   const { code, link } = inv.json();
   assert.match(code, /^[A-Za-z0-9_-]{10}$/);
-  assert.equal(link, `https://t.me/psydog_test_bot/app?startapp=inv_${code}`);
+  assert.equal(link, `https://t.me/psydog_test_bot?start=inv_${code}`);
 
   const meBefore = await app.inject({
     url: '/api/me',
