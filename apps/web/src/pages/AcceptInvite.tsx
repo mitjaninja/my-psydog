@@ -38,7 +38,46 @@ export function AcceptInvite() {
     },
   });
 
-  if (preview.isPending) return <Loading />;
+  if (preview.isPending || me.isPending) return <Loading />;
+
+  // Шаг 46: ссылку открыл психолог (например, проверял её сам) — она для клиента
+  if (me.data?.role === 'PSYCHOLOGIST') {
+    return (
+      <Screen title="Это ссылка для клиента">
+        <Character mood="CALM" size={150} />
+        <Card className="text-base">
+          <CardContent>
+            Вы открыли приглашение из аккаунта психолога. Отправьте ссылку клиенту - у него она
+            откроется знакомством с Пушком. Ссылка одноразовая и пока не использована.
+          </CardContent>
+        </Card>
+        <Actions>
+          <Button size="block" onClick={() => navigate('/p/clients', { replace: true })}>
+            К моим клиентам
+          </Button>
+        </Actions>
+      </Screen>
+    );
+  }
+  // У клиента уже есть психолог — второго не подключаем
+  if (me.data?.client?.hasPsychologist) {
+    return (
+      <Screen title="Психолог уже подключён">
+        <Character mood="CALM" size={150} />
+        <Card className="text-base">
+          <CardContent>
+            У тебя уже есть психолог в Пушке. Подключить ещё одного пока нельзя - Пушок работает с
+            одним психологом.
+          </CardContent>
+        </Card>
+        <Actions>
+          <Button size="block" onClick={() => navigate('/home', { replace: true })}>
+            К Пушку
+          </Button>
+        </Actions>
+      </Screen>
+    );
+  }
 
   if (!preview.data || preview.data.status !== 'active') {
     return (

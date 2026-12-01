@@ -15,12 +15,11 @@ export function Gate() {
     );
 
   const { role, client } = me.data;
-  if (role === 'PSYCHOLOGIST') return <Navigate to="/p/clients" replace />;
-  // Клиент без психолога открыл приглашение психолога — подключение с согласием (шаг 25)
+  // Приглашение психолога ведёт на свой экран при любой роли: клиент без психолога подключает
+  // психолога (шаг 25), а психологу и клиенту с психологом экран объясняет, почему не сработало (шаг 46)
   const invite = inviteCodeFrom(me.data);
-  if (role === 'CLIENT' && client && !client.hasPsychologist && invite) {
-    return <Navigate to={`/invite/${invite}`} replace />;
-  }
+  if (invite) return <Navigate to={`/invite/${invite}`} replace />;
+  if (role === 'PSYCHOLOGIST') return <Navigate to="/p/clients" replace />;
   if (role === 'CLIENT') {
     return <Navigate to={client?.onboardedAt ? '/home' : '/onboarding'} replace />;
   }
@@ -35,6 +34,5 @@ export function Gate() {
   if (param === PSY_START) return <Navigate to="/welcome" replace state={{ psychologist: true }} />;
   // Психолог открыл ссылку, которую переслал клиент (Ф4)
   if (param?.startsWith(CLIENT_REF_PREFIX)) return <Navigate to="/from-client" replace />;
-  const code = inviteCodeFrom(me.data);
-  return <Navigate to={code ? `/invite/${code}` : '/welcome'} replace />;
+  return <Navigate to="/welcome" replace />;
 }
