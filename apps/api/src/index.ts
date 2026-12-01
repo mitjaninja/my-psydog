@@ -9,7 +9,9 @@ import { runReminders } from './reminders.js';
 import { runWeekly } from './weekly.js';
 
 const config = loadConfig();
-const bot = config.botToken ? createBot(config.botToken, config.webAppUrl, { prisma }) : null;
+const bot = config.botToken
+  ? createBot(config.botToken, config.webAppUrl, { prisma }, config.telegramProxy)
+  : null;
 const notifier: Notifier = bot
   ? telegramNotifier(bot.api, (e) => console.error('telegram send failed', e))
   : logNotifier((m) => console.log(m));

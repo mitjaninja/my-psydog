@@ -12,6 +12,8 @@ export interface Config {
   webAppUrl: string;
   notesKey: Buffer;
   port: number;
+  /** Прокси только для запросов бота к Telegram (шаг 26): http://… или socks5://… */
+  telegramProxy: string | undefined;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -30,5 +32,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     webAppUrl: env.WEBAPP_URL ?? '',
     notesKey: parseNotesKey(rawKey || DEV_NOTES_KEY),
     port: Number(env.PORT ?? 3000),
+    telegramProxy: env.TELEGRAM_PROXY?.trim() || undefined,
   };
 }

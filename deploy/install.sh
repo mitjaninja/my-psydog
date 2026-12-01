@@ -41,8 +41,9 @@ ufw allow OpenSSH >/dev/null && ufw allow 80/tcp >/dev/null && ufw allow 443 >/d
 ufw --force enable >/dev/null && ufw status | head -5
 
 say "Связь с Telegram и Let's Encrypt"
+TG_BLOCKED=0
 curl -s -m 10 -o /dev/null https://api.telegram.org && echo "api.telegram.org — доступен" \
-  || warn "api.telegram.org недоступен с этого сервера: бот и уведомления работать не будут"
+  || { TG_BLOCKED=1; warn "api.telegram.org недоступен с этого сервера: боту нужен прокси за рубежом (TELEGRAM_PROXY, см. deploy/telegram-proxy.sh)"; }
 curl -s -m 10 -o /dev/null https://acme-v02.api.letsencrypt.org/directory && echo "Let's Encrypt — доступен" \
   || warn "Let's Encrypt недоступен: HTTPS-сертификат не выпустится"
 
@@ -55,6 +56,11 @@ else
   BOT_USERNAME=${BOT_USERNAME:-pushok_care_bot}
   read -rsp "Токен бота от @BotFather (ввод скрыт): " BOT_TOKEN; echo
   [ -n "$DOMAIN" ] && [ -n "$BOT_TOKEN" ] || { echo "Домен и токен обязательны"; exit 1; }
+  TELEGRAM_PROXY=""
+  if [ "$TG_BLOCKED" = 1 ]; then
+    echo "Telegram отсюда недоступен. Прокси только для запросов бота: socks5://user:pass@host:1080 или http://…"
+    read -rp "TELEGRAM_PROXY (Enter — добавить позже): " TELEGRAM_PROXY
+  fi
   umask 077
   cat > .env <<ENV
 NODE_ENV=production
@@ -65,6 +71,8 @@ BOT_USERNAME=$BOT_USERNAME
 POSTGRES_PASSWORD=$(openssl rand -hex 24)
 # Ключ шифрования заметок: НЕ терять и НЕ менять, иначе старые заметки не расшифровать
 NOTES_ENCRYPTION_KEY=$(openssl rand -base64 32)
+# Прокси только для запросов бота к Telegram (если api.telegram.org недоступен из РФ)
+TELEGRAM_PROXY=$TELEGRAM_PROXY
 ENV
   echo ".env создан (права 600). Сохрани копию NOTES_ENCRYPTION_KEY в надёжном месте."
 fi
@@ -74,6 +82,16 @@ ip=$(curl -s -m 10 https://ifconfig.me || true)
 resolved=$(getent hosts "$DOMAIN" | awk '{print $1}' | head -1 || true)
 if [ -n "$ip" ] && [ "$resolved" != "$ip" ]; then
   warn "$DOMAIN указывает на '${resolved:-ничего}', а IP сервера — $ip. Проверь A-запись, иначе сертификат не выпустится."
+fi
+
+# Telegram через прокси из .env — проверяем, что бот до него достучится
+TP=$(grep '^TELEGRAM_PROXY=' .env | cut -d= -f2- || true)
+if [ -n "$TP" ]; then
+  curl -s -m 15 -o /dev/null -x "${TP/socks5:/socks5h:}" https://api.telegram.org \
+    && echo "api.telegram.org через TELEGRAM_PROXY — доступен" \
+    || warn "api.telegram.org недоступен и через TELEGRAM_PROXY — проверь адрес, логин и пароль прокси"
+elif [ "$TG_BLOCKED" = 1 ]; then
+  warn "Бот пока не сможет писать: добавь TELEGRAM_PROXY=… в .env и выполни docker compose up -d"
 fi
 
 say "Сборка и запуск (первый раз — несколько минут)"

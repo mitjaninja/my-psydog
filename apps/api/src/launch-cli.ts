@@ -14,6 +14,7 @@ import {
   type LaunchSegment,
 } from './launch.js';
 import { telegramNotifier } from './notifier.js';
+import { telegramClientOptions } from './bot/telegramClient.js';
 
 const [cmd, ...args] = process.argv.slice(2);
 
@@ -43,7 +44,10 @@ async function main() {
     if (!config.botUsername || !config.webAppUrl.startsWith('https://')) {
       throw new Error('Нужны BOT_USERNAME и https:// WEBAPP_URL');
     }
-    const notifier = telegramNotifier(new Bot(config.botToken).api, (e) => console.error(e));
+    const notifier = telegramNotifier(
+      new Bot(config.botToken, { client: telegramClientOptions(config.telegramProxy) }).api,
+      (e) => console.error(e),
+    );
     const deps = {
       prisma,
       botUsername: config.botUsername,

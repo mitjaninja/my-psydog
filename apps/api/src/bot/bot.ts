@@ -10,6 +10,7 @@ import {
   type FunnelDeps,
 } from './funnel.js';
 import { toMarkup } from './markup.js';
+import { telegramClientOptions } from './telegramClient.js';
 import { handleIncomingText, handleWeeklyCallback } from '../weekly.js';
 
 const INVITE_RE = /^inv_[A-Za-z0-9_-]{10}$/;
@@ -35,8 +36,9 @@ export function createBot(
   token: string,
   webAppUrl: string,
   deps: Omit<FunnelDeps, 'botUsername' | 'webAppUrl'>,
+  telegramProxy?: string,
 ) {
-  const bot = new Bot(token);
+  const bot = new Bot(token, { client: telegramClientOptions(telegramProxy) });
   const funnel = (ctx: Context): FunnelDeps => ({
     ...deps,
     botUsername: ctx.me.username,
