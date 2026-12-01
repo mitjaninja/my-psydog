@@ -1,4 +1,5 @@
 import {
+  backButton,
   init,
   isTMA,
   miniApp,
@@ -29,6 +30,8 @@ export function initTelegram(): boolean {
   miniApp.setHeaderColor.ifAvailable('#dcebfb');
   miniApp.setBackgroundColor.ifAvailable('#dcebfb');
   miniApp.ready.ifAvailable();
+  // Системная кнопка «Назад» в шапке; показываем её на внутренних экранах (TelegramBackButton)
+  backButton.mount.ifAvailable();
 
   const [mounted, mounting] = viewport.mount.ifAvailable();
   if (mounted) {

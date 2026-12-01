@@ -26,6 +26,7 @@ import { PsyStart } from './pages/psychologist/PsyStart';
 
 import { OutsideTelegram } from './pages/OutsideTelegram';
 import { isInsideTelegram } from './lib/telegram';
+import { TelegramBackButton } from './components/TelegramBackButton';
 
 export function App() {
   // Вне Telegram — экран «Пушок живёт в Telegram» и телефоны помощи. В dev — как раньше
@@ -42,39 +43,42 @@ export function App() {
     );
   }
   return (
-    <Routes>
-      <Route path="/" element={<Gate />} />
-      <Route path="/welcome" element={<Welcome />} />
-      <Route path="/invite/:code" element={<AcceptInvite />} />
-      <Route path="/onboarding" element={<Onboarding />} />
-      <Route path="/home" element={<ClientHome />} />
-      <Route path="/checkin" element={<Checkin />} />
-      <Route path="/practice/:id" element={<Practice />} />
-      <Route path="/done" element={<Done />} />
-      <Route path="/history" element={<History />} />
-      <Route path="/settings" element={<Settings />} />
-      <Route path="/crisis" element={<Crisis />} />
-      <Route path="/mood-share" element={<MoodShare />} />
-      <Route path="/survey/:wave" element={<Survey />} />
-      <Route path="/survey/:wave/guilt" element={<SurveyGuilt />} />
-      <Route path="/survey/:wave/quote" element={<SurveyQuote />} />
-      <Route path="/guest" element={<GuestHello />} />
-      <Route path="/guest/practice" element={<GuestPractice />} />
-      <Route path="/guest/done" element={<GuestDone />} />
-      <Route path="/guest/next" element={<GuestNext />} />
-      <Route path="/show-psy" element={<ShowPsy />} />
-      <Route path="/show-psy/sent" element={<ShowPsySent />} />
-      <Route path="/from-client" element={<PsyFromClient />} />
-      <Route path="/no-psy" element={<NoPsy />} />
-      <Route path="/start-solo" element={<StartSolo />} />
-      <Route path="/how-to-choose" element={<HowToChoose />} />
-      <Route path="/p/clients" element={<PsyClients />} />
-      <Route path="/p/invite" element={<PsyInvite />} />
-      <Route path="/p/start" element={<PsyStart />} />
-      <Route path="/p/clients/:id" element={<PsyClientSummary />} />
-      <Route path="/p/clients/:id/assign" element={<PsyAssign />} />
-      {import.meta.env.DEV && <Route path="/dev/character" element={<CharacterDemo />} />}
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <>
+      <TelegramBackButton />
+      <Routes>
+        <Route path="/" element={<Gate />} />
+        <Route path="/welcome" element={<Welcome />} />
+        <Route path="/invite/:code" element={<AcceptInvite />} />
+        <Route path="/onboarding" element={<Onboarding />} />
+        <Route path="/home" element={<ClientHome />} />
+        <Route path="/checkin" element={<Checkin />} />
+        <Route path="/practice/:id" element={<Practice />} />
+        <Route path="/done" element={<Done />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/crisis" element={<Crisis />} />
+        <Route path="/mood-share" element={<MoodShare />} />
+        <Route path="/survey/:wave" element={<Survey />} />
+        <Route path="/survey/:wave/guilt" element={<SurveyGuilt />} />
+        <Route path="/survey/:wave/quote" element={<SurveyQuote />} />
+        <Route path="/guest" element={<GuestHello />} />
+        <Route path="/guest/practice" element={<GuestPractice />} />
+        <Route path="/guest/done" element={<GuestDone />} />
+        <Route path="/guest/next" element={<GuestNext />} />
+        <Route path="/show-psy" element={<ShowPsy />} />
+        <Route path="/show-psy/sent" element={<ShowPsySent />} />
+        <Route path="/from-client" element={<PsyFromClient />} />
+        <Route path="/no-psy" element={<NoPsy />} />
+        <Route path="/start-solo" element={<StartSolo />} />
+        <Route path="/how-to-choose" element={<HowToChoose />} />
+        <Route path="/p/clients" element={<PsyClients />} />
+        <Route path="/p/invite" element={<PsyInvite />} />
+        <Route path="/p/start" element={<PsyStart />} />
+        <Route path="/p/clients/:id" element={<PsyClientSummary />} />
+        <Route path="/p/clients/:id/assign" element={<PsyAssign />} />
+        {import.meta.env.DEV && <Route path="/dev/character" element={<CharacterDemo />} />}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
