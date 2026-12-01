@@ -47,6 +47,10 @@ test('/start: приветствие, подарок, вопрос с тремя
   const gift = buttons(r)[0]!;
   assert.ok('webApp' in gift && gift.webApp === 'https://app.example?startapp=gift');
   assert.doesNotMatch(texts(r), FORBIDDEN);
+  // Шаг 43: приветствие и подарок — с картинками из статики Mini App
+  assert.equal(r[0]!.photo, 'https://app.example/bot/hello.jpg');
+  assert.equal(r[1]!.photo, 'https://app.example/bot/gift.jpg');
+  assert.equal(r[2]!.photo, undefined);
   const lead = await prisma.lead.findUniqueOrThrow({ where: { tgId: TG } });
   assert.equal(lead.source, 'ig_r01');
   assert.equal(lead.branch, null);
@@ -171,6 +175,12 @@ test('отчёт: старты по меткам, ветки, психологи
   assert.match(text, /есть психолог: 1 \(50%\)/);
   assert.doesNotMatch(text, /\b(1|2|3|100|200)n\b/);
   await app.close();
+});
+
+test('картинки бота — только по https: в dev без них', async () => {
+  const { botImage } = await import('../src/bot/markup.js');
+  assert.equal(botImage('http://localhost:5173', 'hello'), undefined);
+  assert.equal(botImage('https://pushok-care.ru', 'gift'), 'https://pushok-care.ru/bot/gift.jpg');
 });
 
 test('описание бота — для всех, не только по приглашению', () => {

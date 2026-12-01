@@ -9,7 +9,7 @@ import {
   type BotReply,
   type FunnelDeps,
 } from './funnel.js';
-import { toMarkup } from './markup.js';
+import { sendReply } from './markup.js';
 import { sendPaced } from './pace.js';
 import { telegramClientOptions, type TelegramRoute } from './telegramClient.js';
 import { handleIncomingText, handleWeeklyCallback } from '../weekly.js';
@@ -31,10 +31,7 @@ async function send(ctx: Context, replies: BotReply[]) {
   const chatId = ctx.chat?.id;
   if (chatId === undefined || !replies.length) return;
   const { first } = sendPaced(String(chatId), replies, {
-    send: async (r) => {
-      const markup = toMarkup(r);
-      await ctx.api.sendMessage(chatId, r.text, markup ? { reply_markup: markup } : {});
-    },
+    send: (r) => sendReply(ctx.api, chatId, r),
     typing: async () => {
       await ctx.api.sendChatAction(chatId, 'typing');
     },

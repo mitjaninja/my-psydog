@@ -1,6 +1,6 @@
 import { Api, InlineKeyboard } from 'grammy';
 import type { BotReply } from './bot/funnel.js';
-import { toMarkup } from './bot/markup.js';
+import { sendReply } from './bot/markup.js';
 
 export interface SendOptions {
   /** Добавить кнопку, открывающую Mini App. */
@@ -34,10 +34,7 @@ export function telegramNotifier(api: Api, log: (e: unknown) => void): Notifier 
     },
     async reply(tgId, replies) {
       try {
-        for (const r of replies) {
-          const markup = toMarkup(r);
-          await api.sendMessage(Number(tgId), r.text, markup ? { reply_markup: markup } : {});
-        }
+        for (const r of replies) await sendReply(api, Number(tgId), r);
         return true;
       } catch (err) {
         log(err);

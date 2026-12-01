@@ -11,6 +11,7 @@ import {
   SOLO_START,
 } from '@psydog/shared';
 import { DAY_MS } from '../lib/dates.js';
+import { botImage } from './markup.js';
 
 export const CRISIS_LABEL = 'Мне очень плохо';
 /** «Мне очень плохо» в любом регистре, со знаками вокруг: «мне очень плохо!», «Мне очень плохо...» */
@@ -31,6 +32,8 @@ export interface BotReply {
    * Слова «Мне очень плохо», написанные боту, по-прежнему дают телефоны помощи.
    */
   removeKeyboard?: boolean;
+  /** Картинка над текстом (https-ссылка); текст становится подписью. */
+  photo?: string;
 }
 
 export interface FunnelDeps {
@@ -248,10 +251,12 @@ export async function handleStart(
   const hello: BotReply = {
     text: 'Привет! Я Пушок. Спасибо, что заглянул(а).',
     removeKeyboard: true,
+    photo: botImage(deps.webAppUrl, 'hello'),
   };
   // Ф3: одна маленькая практика прямо в Mini App, без регистрации
   const gift: BotReply = {
     text: 'Для тебя есть маленькая практика в подарок.',
+    photo: botImage(deps.webAppUrl, 'gift'),
     buttons: [[{ text: 'Открыть практику', webApp: `${deps.webAppUrl}?startapp=${GIFT_START}` }]],
   };
   // Повторный /start: ветку не сбрасываем
