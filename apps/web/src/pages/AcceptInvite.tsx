@@ -54,12 +54,22 @@ export function AcceptInvite() {
   }
 
   return (
-    <Screen title="Познакомься с Пушком">
+    <Screen title={solo ? 'Подключить психолога' : 'Познакомься с Пушком'}>
       <Character mood="JOYFUL" size={150} />
       <Card className="text-base">
         <CardContent>
-          <b>{preview.data.psychologistName}</b> приглашает тебя делать небольшие практики между
-          встречами.
+          {solo ? (
+            // Шаг 45: человек уже живёт с Пушком без психолога — подключение, а не знакомство
+            <>
+              <b>{preview.data.psychologistName}</b> приглашает тебя делать практики вместе. Пушок
+              остаётся тем же - вся твоя история сохранится.
+            </>
+          ) : (
+            <>
+              <b>{preview.data.psychologistName}</b> приглашает тебя делать небольшие практики между
+              встречами.
+            </>
+          )}
         </CardContent>
       </Card>
       {solo ? (
