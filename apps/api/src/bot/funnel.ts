@@ -13,6 +13,8 @@ import {
 import { DAY_MS } from '../lib/dates.js';
 
 export const CRISIS_LABEL = 'Мне очень плохо';
+/** «Мне очень плохо» в любом регистре, со знаками вокруг: «мне очень плохо!», «Мне очень плохо...» */
+export const CRISIS_RE = /мне\s+очень\s+плохо/i;
 export const CHANGE_LABEL = 'Изменить ответ';
 
 /** Кнопка ответа: callback (data), ссылка (url) или Mini App (webApp). */
@@ -23,8 +25,12 @@ export interface BotReply {
   text: string;
   /** Ряды inline-кнопок под сообщением. */
   buttons?: BotButton[][];
-  /** Постоянная кнопка «Мне очень плохо» под полем ввода. */
-  crisisKeyboard?: boolean;
+  /**
+   * Убрать клавиатуру под полем ввода. Раньше там была постоянная кнопка «Мне очень плохо»;
+   * по решению владельца её нет (шаг 29) — у тех, кто её уже видел, бот её убирает.
+   * Слова «Мне очень плохо», написанные боту, по-прежнему дают телефоны помощи.
+   */
+  removeKeyboard?: boolean;
 }
 
 export interface FunnelDeps {
@@ -129,7 +135,7 @@ export function crisisReply(): BotReply {
       'Позвони тому, кому доверяешь, или в службу помощи:\n\n' +
       lines.join('\n') +
       '\n\nПушок не заменяет терапию и экстренную помощь.',
-    crisisKeyboard: true,
+    removeKeyboard: true,
   };
 }
 
@@ -241,7 +247,7 @@ export async function handleStart(
 
   const hello: BotReply = {
     text: 'Привет! Я Пушок. Спасибо, что заглянул(а).',
-    crisisKeyboard: true,
+    removeKeyboard: true,
   };
   // Ф3: одна маленькая практика прямо в Mini App, без регистрации
   const gift: BotReply = {

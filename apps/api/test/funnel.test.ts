@@ -12,6 +12,7 @@ import {
   type BotReply,
 } from '../src/bot/funnel.js';
 import { BOT_PROFILE } from '../src/bot/bot.js';
+import { toMarkup } from '../src/bot/markup.js';
 import { DAY_MS } from '../src/lib/dates.js';
 import { formatReport, marketingReport } from '../src/report.js';
 import { makeApp, prisma, psychologistAndClient, resetDb } from './helpers.js';
@@ -34,9 +35,11 @@ test('метки источника: только известный форма�
   }
 });
 
-test('/start: приветствие, подарок, вопрос с тремя ветками и кнопка «Мне очень плохо»', async () => {
+test('/start: приветствие, подарок, вопрос с тремя ветками; клавиатуры «Мне очень плохо» больше нет', async () => {
   const r = await handleStart(deps, TG, 'ig_r01');
-  assert.ok(r.some((x) => x.crisisKeyboard));
+  // Убираем старую постоянную кнопку у тех, кто её уже видел
+  assert.ok(r.some((x) => x.removeKeyboard));
+  assert.deepEqual(toMarkup(r[0]!), { remove_keyboard: true });
   assert.deepEqual(
     buttons(r).map((b) => b.text),
     ['Открыть практику', 'Есть', 'Пока нет', 'Я психолог'],
@@ -173,4 +176,17 @@ test('отчёт: старты по меткам, ветки, психологи
 test('описание бота — для всех, не только по приглашению', () => {
   assert.doesNotMatch(BOT_PROFILE.description, /по приглашению/);
   assert.ok(BOT_PROFILE.description.length <= 512);
+});
+
+test('«Мне очень плохо», написанное боту, узнаётся в любом виде', async () => {
+  const { CRISIS_RE } = await import('../src/bot/funnel.js');
+  for (const t of [
+    'Мне очень плохо',
+    'мне очень плохо!',
+    'МНЕ  ОЧЕНЬ ПЛОХО...',
+    'кажется, мне очень плохо',
+  ]) {
+    assert.match(t, CRISIS_RE, t);
+  }
+  assert.doesNotMatch('мне плохо спалось', CRISIS_RE);
 });

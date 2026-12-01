@@ -1,7 +1,7 @@
 import { Bot, InlineKeyboard, type Context } from 'grammy';
 import { OPEN_APP_LABEL } from '../notifier.js';
 import {
-  CRISIS_LABEL,
+  CRISIS_RE,
   handleCallback,
   handleCrisis,
   handleStart,
@@ -61,7 +61,8 @@ export function createBot(
     await send(ctx, await handleStop(funnel(ctx), BigInt(ctx.from.id)));
   });
 
-  bot.hears(CRISIS_LABEL, async (ctx) => {
+  // Кнопки под полем ввода больше нет (шаг 29) — узнаём фразу, как бы человек её ни написал
+  bot.hears(CRISIS_RE, async (ctx) => {
     if (!ctx.from) return;
     await send(ctx, await handleCrisis(funnel(ctx), BigInt(ctx.from.id)));
   });

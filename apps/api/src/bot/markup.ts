@@ -1,9 +1,6 @@
 // BotReply → разметка Telegram. Общая для бота и для отправки из API (финал подарочной практики).
-import { InlineKeyboard, Keyboard } from 'grammy';
-import { CRISIS_LABEL, type BotReply } from './funnel.js';
-
-// Постоянная кнопка под полем ввода — во всех ветках бота
-const crisisKeyboard = new Keyboard().text(CRISIS_LABEL).resized().persistent();
+import { InlineKeyboard } from 'grammy';
+import type { BotReply } from './funnel.js';
 
 export function toMarkup(r: BotReply) {
   if (r.buttons) {
@@ -19,5 +16,5 @@ export function toMarkup(r: BotReply) {
       ),
     );
   }
-  return r.crisisKeyboard ? crisisKeyboard : undefined;
+  return r.removeKeyboard ? { remove_keyboard: true as const } : undefined;
 }
