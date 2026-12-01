@@ -3,7 +3,6 @@
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Character } from '@/components/Character';
-import { CrisisButton } from '@/components/CrisisButton';
 import { Actions, ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -62,7 +61,6 @@ export function StartSolo() {
           Познакомиться
         </Button>
         {start.isError && <ErrorNote />}
-        <CrisisButton guest />
       </Actions>
     </Screen>
   );

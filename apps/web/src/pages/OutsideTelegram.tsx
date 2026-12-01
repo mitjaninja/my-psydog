@@ -1,6 +1,5 @@
 // Вне Telegram (обычный браузер, ссылка, открытая как сайт) приложение не знает, кто ты,
 // и сервер его не пускает. Вместо «Что-то пошло не так» — понятный экран и кнопка в Telegram.
-import { Link } from 'react-router-dom';
 import { Character } from '@/components/Character';
 import { Actions, Hint, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
@@ -21,10 +20,6 @@ export function OutsideTelegram() {
       <Actions>
         <Button asChild size="block">
           <a href={link}>Открыть в Telegram</a>
-        </Button>
-        {/* Человек может прийти в любом состоянии: телефоны помощи — и без Telegram */}
-        <Button asChild size="block" variant="outline">
-          <Link to="/crisis">Мне очень плохо</Link>
         </Button>
       </Actions>
     </Screen>

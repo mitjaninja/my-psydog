@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type { ShowPsyResponse } from '@psydog/shared';
 import { Character } from '@/components/Character';
-import { CrisisButton } from '@/components/CrisisButton';
 import { NoteQuote } from '@/components/NoteQuote';
 import { Actions, ErrorNote, Hint, Loading, Screen } from '@/components/layout';
 import { Button } from '@/components/ui/button';
@@ -112,7 +111,6 @@ export function ShowPsy() {
         >
           {editing ? 'Готово' : 'Изменить текст'}
         </Button>
-        <CrisisButton guest />
       </Actions>
     </Screen>
   );
@@ -141,7 +139,6 @@ export function ShowPsySent() {
             Начать, не дожидаясь психолога
           </Button>
         )}
-        <CrisisButton guest />
       </Actions>
     </Screen>
   );

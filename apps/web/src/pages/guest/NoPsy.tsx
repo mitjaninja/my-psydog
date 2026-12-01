@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Character } from '@/components/Character';
-import { CrisisButton } from '@/components/CrisisButton';
 import { NoteQuote } from '@/components/NoteQuote';
 import { Actions, Hint, Screen, useScrollTopOn } from '@/components/layout';
 import { useMe } from '@/lib/me';
@@ -90,10 +89,6 @@ export function NoPsy() {
         text="Специалисты, которые уже работают с Пушком."
         badge="скоро"
       />
-
-      <Actions>
-        <CrisisButton guest />
-      </Actions>
     </Screen>
   );
 }

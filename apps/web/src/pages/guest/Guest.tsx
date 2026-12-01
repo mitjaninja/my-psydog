@@ -5,7 +5,6 @@ import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { GuestState } from '@psydog/shared';
 import { Character } from '@/components/Character';
-import { CrisisButton } from '@/components/CrisisButton';
 import { ScaleBar } from '@/components/NeedScales';
 import { NeedTag } from '@/components/NeedTag';
 import { PracticeInput } from '@/components/PracticeInput';
@@ -75,7 +74,6 @@ export function GuestHello() {
           )
         )}
         {open.isError && <ErrorNote />}
-        <CrisisButton guest />
       </Actions>
     </Screen>
   );
@@ -125,7 +123,6 @@ export function GuestPractice() {
           Готово
         </Button>
         {done.isError && <ErrorNote />}
-        <CrisisButton guest />
       </Actions>
     </Screen>
   );
@@ -154,7 +151,6 @@ export function GuestDone() {
         <Button size="block" onClick={() => navigate('/guest/next', { replace: true })}>
           Дальше
         </Button>
-        <CrisisButton guest />
       </Actions>
     </Screen>
   );
@@ -190,9 +186,6 @@ export function GuestNext() {
         </Button>
       </div>
       <Hint className="text-center">Это приложение не заменяет терапию и экстренную помощь.</Hint>
-      <Actions>
-        <CrisisButton guest />
-      </Actions>
     </Screen>
   );
 }
