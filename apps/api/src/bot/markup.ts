@@ -1,5 +1,6 @@
 // BotReply → разметка Telegram. Общая для бота и для отправки из API (финал подарочной практики).
-import { InlineKeyboard, type Api } from 'grammy';
+import { fileURLToPath } from 'node:url';
+import { InlineKeyboard, InputFile, type Api } from 'grammy';
 import type { BotReply } from './funnel.js';
 
 export function toMarkup(r: BotReply) {
@@ -19,16 +20,33 @@ export function toMarkup(r: BotReply) {
   return r.removeKeyboard ? { remove_keyboard: true as const } : undefined;
 }
 
+export type BotImage = 'hello' | 'gift';
+
+// Шаг 44: картинки загружаем файлом (multipart через тот же маршрут, что и все запросы к Telegram).
+// По ссылке на наш сервер Telegram их скачать не может: из России сервер и Telegram друг друга не видят.
+const IMAGES_DIR = fileURLToPath(new URL('../../assets/bot/', import.meta.url));
+// После первой загрузки Telegram отдаёт file_id — дальше шлём его, файл повторно не грузим
+const fileIds = new Map<BotImage, string>();
+
 /** Отправить один ответ: с картинкой (подпись — текст) или обычным сообщением. */
-export async function sendReply(api: Api, chatId: number, r: BotReply) {
+export async function sendReply(api: Api, chatId: number, r: BotReply, log = console.error) {
   const markup = toMarkup(r);
   const extra = markup ? { reply_markup: markup } : {};
-  if (r.photo) await api.sendPhoto(chatId, r.photo, { caption: r.text, ...extra });
-  else await api.sendMessage(chatId, r.text, extra);
-}
-
-/** Шаг 43: картинка для первых сообщений бота — статика Mini App (`apps/web/public/bot`). Только https: Telegram скачивает её сам. */
-export function botImage(webAppUrl: string, name: 'hello' | 'gift'): string | undefined {
-  if (!webAppUrl.startsWith('https://')) return undefined;
-  return new URL(`/bot/${name}.jpg`, webAppUrl).toString();
+  if (r.photo) {
+    try {
+      const msg = await api.sendPhoto(
+        chatId,
+        fileIds.get(r.photo) ?? new InputFile(`${IMAGES_DIR}${r.photo}.jpg`),
+        { caption: r.text, ...extra },
+      );
+      const id = msg.photo?.at(-1)?.file_id;
+      if (id) fileIds.set(r.photo, id);
+      return;
+    } catch (e) {
+      // Картинка не ушла — человек всё равно получает текст и кнопки
+      fileIds.delete(r.photo);
+      log('bot photo failed, sending text', e);
+    }
+  }
+  await api.sendMessage(chatId, r.text, extra);
 }

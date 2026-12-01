@@ -48,8 +48,8 @@ test('/start: приветствие, подарок, вопрос с тремя
   assert.ok('webApp' in gift && gift.webApp === 'https://app.example?startapp=gift');
   assert.doesNotMatch(texts(r), FORBIDDEN);
   // Шаг 43: приветствие и подарок — с картинками из статики Mini App
-  assert.equal(r[0]!.photo, 'https://app.example/bot/hello.jpg');
-  assert.equal(r[1]!.photo, 'https://app.example/bot/gift.jpg');
+  assert.equal(r[0]!.photo, 'hello');
+  assert.equal(r[1]!.photo, 'gift');
   assert.equal(r[2]!.photo, undefined);
   const lead = await prisma.lead.findUniqueOrThrow({ where: { tgId: TG } });
   assert.equal(lead.source, 'ig_r01');
@@ -177,10 +177,26 @@ test('отчёт: старты по меткам, ветки, психологи
   await app.close();
 });
 
-test('картинки бота — только по https: в dev без них', async () => {
-  const { botImage } = await import('../src/bot/markup.js');
-  assert.equal(botImage('http://localhost:5173', 'hello'), undefined);
-  assert.equal(botImage('https://pushok-care.ru', 'gift'), 'https://pushok-care.ru/bot/gift.jpg');
+test('картинка бота: файлом, повторно — по file_id; если не ушла — текст с кнопками', async () => {
+  const { sendReply } = await import('../src/bot/markup.js');
+  const { existsSync } = await import('node:fs');
+  for (const n of ['hello', 'gift'])
+    assert.ok(existsSync(new URL(`../assets/bot/${n}.jpg`, import.meta.url)));
+  const calls: string[] = [];
+  let fail = false;
+  const api = {
+    sendPhoto: async (_c: number, photo: unknown) => {
+      calls.push(typeof photo === 'string' ? `photo:${photo}` : 'photo:file');
+      if (fail) throw new Error('bad photo');
+      return { photo: [{ file_id: 'small' }, { file_id: 'BIG' }] };
+    },
+    sendMessage: async (_c: number, text: string) => void calls.push(`text:${text}`),
+  } as never;
+  await sendReply(api, 1, { text: 'Привет', photo: 'hello' });
+  await sendReply(api, 1, { text: 'Привет', photo: 'hello' });
+  fail = true;
+  await sendReply(api, 1, { text: 'Привет', photo: 'hello' }, () => undefined);
+  assert.deepEqual(calls, ['photo:file', 'photo:BIG', 'photo:BIG', 'text:Привет']);
 });
 
 test('описание бота — для всех, не только по приглашению', () => {
