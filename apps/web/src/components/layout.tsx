@@ -17,7 +17,11 @@ export function Screen({
 }) {
   return (
     <main
-      className={cn('mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-5 pb-7', className)}
+      data-tabs={tabs ? '' : undefined}
+      className={cn(
+        'group/screen mx-auto flex min-h-dvh max-w-md flex-col gap-4 px-5 pt-5 pb-7',
+        className,
+      )}
     >
       {title && <h1 className="mt-2 text-[44px] leading-none font-bold tracking-tight">{title}</h1>}
       {children}
@@ -49,7 +53,25 @@ export function ErrorNote({
   return <Hint>{children}</Hint>;
 }
 
-/** Нижняя зона экрана с основными действиями. */
+/**
+ * Нижняя зона экрана с основными действиями. Закреплена снизу: при прокрутке длинного экрана
+ * «Готово», «Дальше», «Назад» всегда под рукой, а контент мягко уходит под неё (затухание сверху).
+ * На экранах с таббаром — обычный блок: таббар уже закреплён снизу, кнопки не ложатся поверх.
+ */
 export function Actions({ children }: { children: ReactNode }) {
-  return <div className="mt-auto flex flex-col gap-2 pt-4">{children}</div>;
+  return (
+    <div
+      className={cn(
+        'sticky bottom-0 z-10 -mx-5 mt-auto -mb-7 flex flex-col gap-2 bg-background px-5 pt-4',
+        'pb-[max(28px,env(safe-area-inset-bottom))]',
+        'before:pointer-events-none before:absolute before:inset-x-0 before:-top-6 before:h-6',
+        'before:bg-linear-to-t before:from-background before:to-transparent',
+        'group-data-[tabs]/screen:static group-data-[tabs]/screen:mx-0 group-data-[tabs]/screen:mb-0',
+        'group-data-[tabs]/screen:bg-transparent group-data-[tabs]/screen:px-0 group-data-[tabs]/screen:pb-0',
+        'group-data-[tabs]/screen:before:hidden',
+      )}
+    >
+      {children}
+    </div>
+  );
 }

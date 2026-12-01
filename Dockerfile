@@ -31,8 +31,9 @@ RUN pnpm --filter @psydog/api exec prisma generate
 ENV NODE_ENV=production PORT=3000
 WORKDIR /app/apps/api
 EXPOSE 3000
-# Миграции при старте, затем API (TS исполняется через tsx — общий пакет shared без сборки)
-CMD ["sh", "-c", "pnpm exec prisma migrate deploy && exec pnpm exec tsx src/index.ts"]
+# Миграции и библиотека практик при старте (сид — upsert, повторять безопасно), затем API
+# (TS исполняется через tsx — общий пакет shared без сборки)
+CMD ["sh", "-c", "pnpm exec prisma migrate deploy && pnpm exec tsx prisma/seed.ts && exec pnpm exec tsx src/index.ts"]
 
 # --- Caddy со статикой web ---
 FROM caddy:2-alpine AS caddy
