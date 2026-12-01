@@ -2,6 +2,7 @@
 // На картинке нет потребностей, заметок, имени психолога и отметки «тяжело».
 import type { Mood } from '@psydog/shared';
 import { CHARACTER_IMAGES } from '@/components/Character';
+import { BOT_USERNAME } from '@/lib/bot';
 
 export type ShareMood = Exclude<Mood, 'SCARED'>;
 
@@ -12,7 +13,7 @@ export const SHARE_MOODS: { mood: ShareMood; word: string }[] = [
   { mood: 'HIDING', word: 'хочет спрятаться' },
 ];
 
-export const BOT_HANDLE = `@${import.meta.env.VITE_BOT_USERNAME || 'pushok_care_bot'}`;
+export const BOT_HANDLE = `@${BOT_USERNAME}`;
 
 export const W = 1080;
 export const H = 1920;

@@ -32,6 +32,8 @@ services:
     build:
       context: .
       target: caddy
+      args:
+        VITE_BOT_USERNAME: ${BOT_USERNAME:-pushok_care_bot}
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}

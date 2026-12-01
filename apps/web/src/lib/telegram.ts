@@ -8,6 +8,12 @@ import {
 } from '@telegram-apps/sdk-react';
 
 let rawInitData: string | undefined;
+let insideTelegram = false;
+
+/** Открыто ли приложение как Mini App в Telegram (а не в обычном браузере). */
+export function isInsideTelegram(): boolean {
+  return insideTelegram;
+}
 
 /**
  * Инициализирует SDK внутри Telegram: цвета шапки и фона под палитру Пушка,
@@ -30,6 +36,7 @@ export function initTelegram(): boolean {
   }
 
   rawInitData = retrieveRawInitData();
+  insideTelegram = true;
   return true;
 }
 

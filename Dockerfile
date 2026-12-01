@@ -17,6 +17,9 @@ RUN pnpm install --frozen-lockfile --filter @psydog/web...
 COPY packages/shared packages/shared
 COPY apps/web apps/web
 COPY tsconfig.base.json ./
+# Username бота — для кнопки «Открыть в Telegram» и подписи на сторис (берётся из BOT_USERNAME в .env)
+ARG VITE_BOT_USERNAME=pushok_care_bot
+ENV VITE_BOT_USERNAME=$VITE_BOT_USERNAME
 RUN pnpm --filter @psydog/web build
 
 # --- API: только prod-зависимости ---

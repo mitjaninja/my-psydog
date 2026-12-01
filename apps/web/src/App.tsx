@@ -24,7 +24,23 @@ import { StartSolo } from './pages/guest/StartSolo';
 import { PsyFromClient } from './pages/psychologist/FromClient';
 import { PsyStart } from './pages/psychologist/PsyStart';
 
+import { OutsideTelegram } from './pages/OutsideTelegram';
+import { isInsideTelegram } from './lib/telegram';
+
 export function App() {
+  // Вне Telegram — экран «Пушок живёт в Telegram» и телефоны помощи. В dev — как раньше
+  // (вход через ?devTgId=), а экран можно посмотреть с ?outside=1.
+  const outside = import.meta.env.DEV
+    ? new URLSearchParams(location.search).has('outside')
+    : !isInsideTelegram();
+  if (outside) {
+    return (
+      <Routes>
+        <Route path="/crisis" element={<Crisis />} />
+        <Route path="*" element={<OutsideTelegram />} />
+      </Routes>
+    );
+  }
   return (
     <Routes>
       <Route path="/" element={<Gate />} />
