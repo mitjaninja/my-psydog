@@ -10,7 +10,6 @@ import { HttpError } from '../errors.js';
 import type { Notifier } from '../notifier.js';
 import { generateInviteCode, INVITE_TTL_DAYS } from './invites.js';
 import { DAY_MS } from '../lib/dates.js';
-import { assertCanInvite, type PilotConfig } from '../pilot.js';
 
 export const REFERRAL_ALIAS = 'Позвал(а) вас по ссылке';
 export const PSY_CONNECTED_TEXT =
@@ -23,7 +22,6 @@ export function registerReferralRoutes(
     notifier: Notifier;
     botUsername: string;
     webAppUrl: string;
-    pilot: PilotConfig;
   },
 ) {
   const { prisma } = deps;
@@ -78,7 +76,6 @@ export function registerReferralRoutes(
     const leads = await pendingReferrals(request.user.tgId, psychologist.id);
     const lead = leads.find((l) => l.refCode === request.params.code);
     if (!lead) throw new HttpError(404, 'referral_not_found');
-    await assertCanInvite(prisma, psychologist, request.user.tgId, deps.pilot);
 
     const invite = await prisma.invite.create({
       data: {

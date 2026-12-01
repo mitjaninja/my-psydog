@@ -12,9 +12,6 @@ export interface Config {
   webAppUrl: string;
   notesKey: Buffer;
   port: number;
-  /** Пилот (шаг 23, Ф7): сколько клиентов у психолога из пилота и когда пилот заканчивается. */
-  pilotClientLimit: number;
-  pilotEndsAt: string | null; // YYYY-MM-DD
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -33,7 +30,5 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     webAppUrl: env.WEBAPP_URL ?? '',
     notesKey: parseNotesKey(rawKey || DEV_NOTES_KEY),
     port: Number(env.PORT ?? 3000),
-    pilotClientLimit: Number(env.PILOT_CLIENT_LIMIT ?? 10),
-    pilotEndsAt: /^\d{4}-\d{2}-\d{2}$/.test(env.PILOT_ENDS_AT ?? '') ? env.PILOT_ENDS_AT! : null,
   };
 }

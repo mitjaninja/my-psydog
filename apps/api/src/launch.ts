@@ -1,22 +1,20 @@
 // Шаг 19 (Ф6): день запуска. Каждого из листа ожидания ведём своей дорожкой, а не одной рассылкой.
 // Один раз каждому, порциями (лимиты Телеграма), отписавшимся (/stop) — ничего.
 import type { Lead, PrismaClient } from '@prisma/client';
-import { NO_PSY_START, PILOT_START } from '@psydog/shared';
+import { NO_PSY_START, PSY_START } from '@psydog/shared';
 import { PSY_MESSAGE, shareUrl, track, type BotReply } from './bot/funnel.js';
 
 export type LaunchSegment =
   | 'NOT_SENT_TO_PSY' // клиент с психологом, психолог ещё не подключился
   | 'PSY_CONNECTED' // психолог уже прислал приглашение — отдаём его сразу
   | 'NO_PSY' // без психолога
-  | 'PILOT_ACCEPTED' // психолог принят в пилот
-  | 'PILOT_QUEUED'; // психолог в очереди
+  | 'PSY_CABINET'; // психолог: кабинет бесплатный и открыт сразу (пилота нет, шаг 24)
 
 export const SEGMENT_TITLE: Record<LaunchSegment, string> = {
   NOT_SENT_TO_PSY: 'Клиент, психолог не подключился',
   PSY_CONNECTED: 'Психолог подключился',
   NO_PSY: 'Без психолога',
-  PILOT_ACCEPTED: 'Психолог в пилоте',
-  PILOT_QUEUED: 'Психолог в очереди',
+  PSY_CABINET: 'Психолог',
 };
 
 export interface LaunchContext {
@@ -35,9 +33,7 @@ export function launchSegment(lead: Lead, ctx: LaunchContext): LaunchSegment | n
     case 'NO_PSY':
       return 'NO_PSY';
     case 'PSYCHOLOGIST':
-      if (lead.pilotStatus === 'ACCEPTED') return 'PILOT_ACCEPTED';
-      // Очередь — только тем, кто заполнил анкету или кого команда сама поставила в очередь
-      return lead.pilotStatus === 'QUEUED' || lead.psyFormAt ? 'PILOT_QUEUED' : null;
+      return 'PSY_CABINET';
     default:
       return null;
   }
@@ -77,16 +73,12 @@ export function launchMessage(
           [{ text: 'Что можно сделать', webApp: `${links.webAppUrl}?startapp=${NO_PSY_START}` }],
         ],
       };
-    case 'PILOT_ACCEPTED':
+    case 'PSY_CABINET':
       return {
-        text: 'Добро пожаловать в пилот! Кабинет открыт. Начнём с первого клиента?',
+        text: 'Пушок родился! Кабинет психолога открыт и бесплатный. Начнём с первого клиента?',
         buttons: [
-          [{ text: 'Открыть кабинет', webApp: `${links.webAppUrl}?startapp=${PILOT_START}` }],
+          [{ text: 'Открыть кабинет', webApp: `${links.webAppUrl}?startapp=${PSY_START}` }],
         ],
-      };
-    case 'PILOT_QUEUED':
-      return {
-        text: 'Мест в пилоте пока нет, вы в очереди. Напишем первыми, как только появится место.',
       };
   }
 }
@@ -133,8 +125,7 @@ export async function launchPlan(prisma: PrismaClient) {
     NOT_SENT_TO_PSY: 0,
     PSY_CONNECTED: 0,
     NO_PSY: 0,
-    PILOT_ACCEPTED: 0,
-    PILOT_QUEUED: 0,
+    PSY_CABINET: 0,
   };
   for (const l of leads) {
     const s = launchSegment(l, ctx);

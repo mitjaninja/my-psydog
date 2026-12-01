@@ -10,7 +10,6 @@ import {
 import { currentPsychologist, requireNoRole } from '../auth/guards.js';
 import { HttpError } from '../errors.js';
 import { track } from '../bot/funnel.js';
-import { assertCanInvite, type PilotConfig } from '../pilot.js';
 
 export const INVITE_TTL_DAYS = 14;
 
@@ -25,7 +24,7 @@ export function inviteLink(botUsername: string, code: string): string {
 
 export function registerInviteRoutes(
   app: FastifyInstance,
-  deps: { prisma: PrismaClient; botUsername: string; pilot: PilotConfig },
+  deps: { prisma: PrismaClient; botUsername: string },
 ) {
   const { prisma } = deps;
 
@@ -49,7 +48,6 @@ export function registerInviteRoutes(
   app.post('/api/invites', async (request): Promise<CreateInviteResponse> => {
     const psychologist = await currentPsychologist(prisma, request);
     const body = createInviteBody.parse(request.body);
-    await assertCanInvite(prisma, psychologist, request.user.tgId, deps.pilot);
     const invite = await prisma.invite.create({
       data: {
         code: generateInviteCode(),

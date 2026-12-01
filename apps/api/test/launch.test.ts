@@ -52,9 +52,8 @@ test('день запуска: каждому своя дорожка, один 
   await pick(1, 'HAS_PSY'); // психолог не подключился
   await pick(2, 'HAS_PSY'); // психолог подключился
   await pick(3, 'NO_PSY');
-  await pick(4, 'PSYCHOLOGIST'); // принят в пилот
-  await pick(5, 'PSYCHOLOGIST'); // заполнил анкету, без решения → очередь
-  await pick(6, 'PSYCHOLOGIST'); // анкету не заполнил → не пишем
+  await pick(4, 'PSYCHOLOGIST'); // кабинет открыт — пилота нет (шаг 24)
+  await pick(5, 'PSYCHOLOGIST'); // анкета необязательная — тоже пишем
   await handleStart(deps, 7n, ''); // не ответил на вопрос → не пишем
   await pick(8, 'NO_PSY');
   await handleStop(deps, 8n); // отписался → не пишем
@@ -74,15 +73,13 @@ test('день запуска: каждому своя дорожка, один 
     headers: as(500),
   });
 
-  await prisma.lead.update({ where: { tgId: 4n }, data: { pilotStatus: 'ACCEPTED' } });
   for (const v of ['pf:0:schema', 'pf:1:lt5', 'pf:2:oral']) await handleCallback(deps, 5n, v);
 
   assert.deepEqual(await launchPlan(prisma), {
     NOT_SENT_TO_PSY: 1,
     PSY_CONNECTED: 1,
     NO_PSY: 1,
-    PILOT_ACCEPTED: 1,
-    PILOT_QUEUED: 1,
+    PSY_CABINET: 2,
   });
 
   const r = await runLaunch(launchDeps);
@@ -93,9 +90,9 @@ test('день запуска: каждому своя дорожка, один 
   const inv = buttonFor(2);
   assert.ok(inv && 'webApp' in inv && /startapp=inv_/.test(inv.webApp));
   assert.match(textFor(3), /Пока он живёт только с психологами/);
-  assert.match(textFor(4), /Добро пожаловать в пилот/);
-  assert.match(textFor(5), /вы в очереди/);
-  for (const tg of [6, 7, 8, 500]) assert.equal(textFor(tg), '');
+  for (const tg of [4, 5]) assert.match(textFor(tg), /Кабинет психолога открыт и бесплатный/);
+  assert.match(String(JSON.stringify(buttonFor(4))), /startapp=psy/);
+  for (const tg of [7, 8, 500]) assert.equal(textFor(tg), '');
 
   // Повторный запуск никому не пишет второй раз
   sent = [];

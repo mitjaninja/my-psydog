@@ -34,8 +34,7 @@ export function buildApp(deps: {
 
   app.get('/api/health', async (): Promise<HealthResponse> => ({ ok: true }));
   registerMeRoutes(app, { prisma });
-  const pilot = { pilotClientLimit: config.pilotClientLimit, pilotEndsAt: config.pilotEndsAt };
-  registerInviteRoutes(app, { prisma, botUsername: config.botUsername, pilot });
+  registerInviteRoutes(app, { prisma, botUsername: config.botUsername });
   registerOnboardingRoutes(app, { prisma });
   const botDeps = {
     prisma,
@@ -44,7 +43,7 @@ export function buildApp(deps: {
     webAppUrl: config.webAppUrl,
   };
   registerGuestRoutes(app, botDeps);
-  registerReferralRoutes(app, { ...botDeps, pilot });
+  registerReferralRoutes(app, botDeps);
   registerNoPsyRoutes(app, { prisma });
   registerSurveyRoutes(app, { prisma, notesKey: config.notesKey });
   registerPracticeRoutes(app, { prisma });
@@ -60,7 +59,7 @@ export function buildApp(deps: {
     },
   });
   registerCrisisRoutes(app, { prisma, notifier });
-  registerPsychologistRoutes(app, { prisma, notesKey: config.notesKey, pilot });
+  registerPsychologistRoutes(app, { prisma, notesKey: config.notesKey });
 
   return app;
 }

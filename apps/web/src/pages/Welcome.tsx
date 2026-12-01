@@ -26,7 +26,8 @@ export function Welcome() {
       }),
     onSuccess: async () => {
       await qc.invalidateQueries({ queryKey: ['me'] });
-      navigate('/p/clients', { replace: true });
+      // Кабинет бесплатный — сразу «С чего начать» (шаг 24)
+      navigate('/p/start', { replace: true });
     },
   });
 

@@ -96,12 +96,15 @@ test('«Изменить ответ» снова задаёт вопрос, ве
   assert.equal(lead.branch, 'HAS_PSY');
 });
 
-test('«Я психолог»: три вопроса кнопками, заявка сохраняется', async () => {
+test('«Я психолог»: кабинет сразу, анкета необязательная — три вопроса кнопками', async () => {
   const start = await handleCallback(deps, TG, 'br:PSYCHOLOGIST');
+  const open = buttons(start).find((b) => b.text === 'Открыть кабинет');
+  assert.ok(open && 'webApp' in open && open.webApp.endsWith('startapp=psy'));
+  assert.doesNotMatch(texts(start), /пилот/i);
   assert.match(texts(start), /1 из 3/);
   assert.match(texts(await handleCallback(deps, TG, 'pf:0:schema')), /2 из 3/);
   assert.match(texts(await handleCallback(deps, TG, 'pf:1:5-15')), /3 из 3/);
-  assert.match(texts(await handleCallback(deps, TG, 'pf:2:chat')), /Заявка принята/);
+  assert.match(texts(await handleCallback(deps, TG, 'pf:2:chat')), /Спасибо!/);
   const lead = await prisma.lead.findUniqueOrThrow({ where: { tgId: TG } });
   assert.equal(lead.psyMethod, 'Схема-терапия');
   assert.equal(lead.psyClients, '5-15');

@@ -2,7 +2,7 @@
 // Логика отдельно от grammy: функции возвращают ответы-данные, их легко проверить в тестах.
 import { randomBytes } from 'node:crypto';
 import type { LeadBranch, Prisma, PrismaClient } from '@prisma/client';
-import { CRISIS_CONTACTS, EMERGENCY, GIFT_START, NO_PSY_START } from '@psydog/shared';
+import { CRISIS_CONTACTS, EMERGENCY, GIFT_START, NO_PSY_START, PSY_START } from '@psydog/shared';
 import { DAY_MS } from '../lib/dates.js';
 
 export const CRISIS_LABEL = 'Мне очень плохо';
@@ -168,10 +168,15 @@ function branchReplies(branch: LeadBranch, refCode: string, deps: FunnelDeps): B
     ];
   }
   return [
+    // Шаг 24: пилота нет — кабинет бесплатный и открывается сразу; анкета необязательная
     {
-      text: 'Рад знакомству! Мы набираем психологов в пилот. Три коротких вопроса - и заявка готова.',
+      text: 'Рад знакомству! Кабинет психолога бесплатный - открыть его можно прямо сейчас.',
+      buttons: [[{ text: 'Открыть кабинет', webApp: `${deps.webAppUrl}?startapp=${PSY_START}` }]],
     },
-    psyQuestion(0),
+    {
+      text: `Если есть минутка - три коротких вопроса, чтобы мы делали Пушка удобнее.\n\n${psyQuestion(0).text}`,
+      buttons: psyQuestion(0).buttons,
+    },
   ];
 }
 
@@ -338,9 +343,7 @@ export async function handleCallback(
     });
     if (!last) return [psyQuestion(i + 1)];
     await track(prisma, tgId, 'psy_application_sent');
-    return [
-      { text: 'Заявка принята! Мы выберем психологов в пилот и ответим здесь, в этом чате.' },
-    ];
+    return [{ text: 'Спасибо! Это поможет сделать Пушка удобнее для вас и ваших клиентов.' }];
   }
 
   return [];

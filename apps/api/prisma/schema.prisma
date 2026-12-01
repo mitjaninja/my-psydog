@@ -48,15 +48,13 @@ model User {
 }
 
 model Psychologist {
-  id              String    @id @default(cuid())
-  userId          String    @unique
-  user            User      @relation(fields: [userId], references: [id])
-  displayName     String
-  // Пилот (шаг 23, Ф7): экран «Добро пожаловать в пилот» показан
-  pilotWelcomedAt DateTime?
-  clients         Client[]
-  invites         Invite[]
-  createdAt       DateTime  @default(now())
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id])
+  displayName String
+  clients     Client[]
+  invites     Invite[]
+  createdAt   DateTime @default(now())
 }
 
 model Client {
@@ -174,11 +172,6 @@ enum WeeklyFrequency {
   OFF // «Не пиши» — только новость о запуске
 }
 
-enum PilotStatus {
-  ACCEPTED // принят в пилот
-  QUEUED // мест пока нет, в очереди
-}
-
 // Человек, который написал боту. Только Telegram ID: без имени, телефона и диагнозов.
 // Написал боту сам — согласие на сообщения от бота, дата — createdAt.
 model Lead {
@@ -205,7 +198,6 @@ model Lead {
   // Лист ожидания (шаг 18, Ф5): напишем, когда появятся новые психологи или режим без психолога
   waitlistAt       DateTime?
   // Запуск (шаг 19, Ф6): своё сообщение каждому — один раз; /stop — больше ничего не шлём
-  pilotStatus      PilotStatus? // для «Я психолог»: решение команды по заявке в пилот
   unsubscribedAt   DateTime?
   launchSentAt     DateTime?
   delayNoticeAt    DateTime?

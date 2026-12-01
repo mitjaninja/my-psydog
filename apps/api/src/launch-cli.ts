@@ -1,10 +1,8 @@
-// Инструмент команды для дня запуска и пилота (шаг 19, Ф6). Telegram ID не показываем — только код лида.
+// Инструмент команды для дня запуска (шаги 19, 24). Telegram ID не показываем — только код лида.
 //   pnpm --filter @psydog/api launch plan                  — сколько человек в какой дорожке
 //   pnpm --filter @psydog/api launch send                  — разослать сообщения дня запуска
 //   pnpm --filter @psydog/api launch delay "25 ноября"     — одно сообщение о переносе
-//   pnpm --filter @psydog/api launch pilot                 — заявки психологов в пилот
-//   pnpm --filter @psydog/api launch accept <код> [<код>…] — принять в пилот
-//   pnpm --filter @psydog/api launch queue <код> [<код>…]  — поставить в очередь
+//   pnpm --filter @psydog/api launch psy                   — анкеты психологов (ответы, без Telegram ID)
 import { Bot } from 'grammy';
 import { loadConfig } from './config.js';
 import { prisma } from './db.js';
@@ -16,7 +14,6 @@ import {
   type LaunchSegment,
 } from './launch.js';
 import { telegramNotifier } from './notifier.js';
-import { track } from './bot/funnel.js';
 
 const [cmd, ...args] = process.argv.slice(2);
 
@@ -27,7 +24,7 @@ async function main() {
       console.log(`${SEGMENT_TITLE[s as LaunchSegment]}: ${n}`);
     return;
   }
-  if (cmd === 'pilot') {
+  if (cmd === 'psy') {
     const leads = await prisma.lead.findMany({
       where: { branch: 'PSYCHOLOGIST' },
       orderBy: { psyFormAt: 'asc' },
@@ -36,24 +33,8 @@ async function main() {
       const form = l.psyFormAt
         ? `${l.psyMethod} · ${l.psyClients} клиентов · домашка: ${l.psyHomework}`
         : 'анкета не заполнена';
-      console.log(`${l.refCode}  ${l.pilotStatus ?? 'без решения'}  ${form}`);
+      console.log(`${l.refCode}  ${form}`);
     }
-    return;
-  }
-  if (cmd === 'accept' || cmd === 'queue') {
-    if (!args.length) throw new Error('Укажите коды лидов из `launch pilot`');
-    const leads = await prisma.lead.findMany({
-      where: { refCode: { in: args }, branch: 'PSYCHOLOGIST' },
-    });
-    const accepted = cmd === 'accept';
-    for (const l of leads) {
-      await prisma.lead.update({
-        where: { tgId: l.tgId },
-        data: { pilotStatus: accepted ? 'ACCEPTED' : 'QUEUED' },
-      });
-      await track(prisma, l.tgId, accepted ? 'psy_pilot_accepted' : 'psy_pilot_waitlisted');
-    }
-    console.log(`Обновлено: ${leads.length} из ${args.length}`);
     return;
   }
   if (cmd === 'send' || cmd === 'delay') {
@@ -76,7 +57,7 @@ async function main() {
     }
     return;
   }
-  console.log('Команды: plan | send | delay "<дата>" | pilot | accept <код…> | queue <код…>');
+  console.log('Команды: plan | send | delay "<дата>" | psy');
 }
 
 try {
