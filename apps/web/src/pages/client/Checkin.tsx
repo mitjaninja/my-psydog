@@ -131,11 +131,11 @@ export function Checkin() {
 
   if (step === 1) {
     return (
-      <Screen title={`Как ${name} сегодня?`}>
+      <Screen title={`Как ${name} сегодня?`} tabs="client">
         <div className="grid grid-cols-2 gap-3">
           {MOOD_IDS.map((m) => (
             <ChoiceCard key={m} selected={mood === m} onClick={() => setMood(m)}>
-              <Character mood={m} size={96} />
+              <Character mood={m} size={96} still />
               <span className="text-sm">{MOOD_LABELS[m]}</span>
             </ChoiceCard>
           ))}
@@ -147,7 +147,7 @@ export function Checkin() {
           <Button size="block" disabled={!mood} onClick={() => setStep(2)}>
             Дальше
           </Button>
-          {back}
+          {/* «Вернуться к Пушку» не нужен — внизу вкладка «Главная» */}
         </Actions>
       </Screen>
     );

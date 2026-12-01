@@ -82,6 +82,11 @@
   }
 }
 
+/* Неподвижный персонаж (выбор настроения в отметке) */
+.character[data-still] {
+  animation: none !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .character {
     animation: none !important;

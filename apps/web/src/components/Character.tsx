@@ -31,11 +31,14 @@ export function Character({
   mood = 'CALM',
   size = 160,
   waving = false,
+  still = false,
   className = '',
 }: {
   mood?: Mood;
   size?: number;
   waving?: boolean;
+  /** Без анимации — например, в карточках выбора настроения */
+  still?: boolean;
   className?: string;
 }) {
   return (
@@ -48,6 +51,7 @@ export function Character({
       className={cn('character mx-auto block object-contain object-bottom select-none', className)}
       data-mood={mood}
       data-waving={waving || undefined}
+      data-still={still || undefined}
     />
   );
 }
