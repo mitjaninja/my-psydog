@@ -35,22 +35,21 @@ test('метки источника: только известный форма�
   }
 });
 
-test('/start: приветствие, подарок, вопрос с тремя ветками; клавиатуры «Мне очень плохо» больше нет', async () => {
+test('/start: приветствие и вопрос с тремя ветками, без подарка; клавиатуры «Мне очень плохо» больше нет', async () => {
   const r = await handleStart(deps, TG, 'ig_r01');
   // Убираем старую постоянную кнопку у тех, кто её уже видел
   assert.ok(r.some((x) => x.removeKeyboard));
   assert.deepEqual(toMarkup(r[0]!), { remove_keyboard: true });
   assert.deepEqual(
     buttons(r).map((b) => b.text),
-    ['Открыть практику', 'Есть', 'Пока нет', 'Я психолог'],
+    ['Есть', 'Пока нет', 'Я психолог'],
   );
-  const gift = buttons(r)[0]!;
-  assert.ok('webApp' in gift && gift.webApp === 'https://app.example?startapp=gift');
+  // Шаг 47: практики в подарок среди первых сообщений нет
+  assert.equal(r.length, 2);
   assert.doesNotMatch(texts(r), FORBIDDEN);
-  // Шаг 43: приветствие и подарок — с картинками из статики Mini App
+  // Приветствие — с картинкой, вопрос — без
   assert.equal(r[0]!.photo, 'hello');
-  assert.equal(r[1]!.photo, 'gift');
-  assert.equal(r[2]!.photo, undefined);
+  assert.equal(r[1]!.photo, undefined);
   const lead = await prisma.lead.findUniqueOrThrow({ where: { tgId: TG } });
   assert.equal(lead.source, 'ig_r01');
   assert.equal(lead.branch, null);
@@ -180,7 +179,7 @@ test('отчёт: старты по меткам, ветки, психологи
 test('картинка бота: файлом, повторно — по file_id; если не ушла — текст с кнопками', async () => {
   const { sendReply } = await import('../src/bot/markup.js');
   const { existsSync } = await import('node:fs');
-  for (const n of ['hello', 'gift'])
+  for (const n of ['hello'])
     assert.ok(existsSync(new URL(`../assets/bot/${n}.jpg`, import.meta.url)));
   const calls: string[] = [];
   let fail = false;

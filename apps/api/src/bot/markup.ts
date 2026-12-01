@@ -20,7 +20,7 @@ export function toMarkup(r: BotReply) {
   return r.removeKeyboard ? { remove_keyboard: true as const } : undefined;
 }
 
-export type BotImage = 'hello' | 'gift';
+export type BotImage = 'hello';
 
 // Шаг 44: картинки загружаем файлом (multipart через тот же маршрут, что и все запросы к Telegram).
 // По ссылке на наш сервер Telegram их скачать не может: из России сервер и Telegram друг друга не видят.

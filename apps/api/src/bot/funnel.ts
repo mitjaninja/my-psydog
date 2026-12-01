@@ -2,14 +2,7 @@
 // Логика отдельно от grammy: функции возвращают ответы-данные, их легко проверить в тестах.
 import { randomBytes } from 'node:crypto';
 import type { LeadBranch, Prisma, PrismaClient } from '@prisma/client';
-import {
-  CRISIS_CONTACTS,
-  EMERGENCY,
-  GIFT_START,
-  NO_PSY_START,
-  PSY_START,
-  SOLO_START,
-} from '@psydog/shared';
+import { CRISIS_CONTACTS, EMERGENCY, NO_PSY_START, PSY_START, SOLO_START } from '@psydog/shared';
 import { DAY_MS } from '../lib/dates.js';
 import type { BotImage } from './markup.js';
 
@@ -253,12 +246,6 @@ export async function handleStart(
     removeKeyboard: true,
     photo: 'hello',
   };
-  // Ф3: одна маленькая практика прямо в Mini App, без регистрации
-  const gift: BotReply = {
-    text: 'Для тебя есть маленькая практика в подарок.',
-    photo: 'gift',
-    buttons: [[{ text: 'Открыть практику', webApp: `${deps.webAppUrl}?startapp=${GIFT_START}` }]],
-  };
   // Повторный /start: ветку не сбрасываем
   if (lead.branch) {
     return [
@@ -269,7 +256,8 @@ export async function handleStart(
       },
     ];
   }
-  return [hello, gift, QUESTION];
+  // Шаг 47: практики в подарок в первых сообщениях больше нет — сразу вопрос про психолога
+  return [hello, QUESTION];
 }
 
 /** Лендинг для психолога в боте: дальше — Mini App с тем же cl_ (лендинг, кабинет, карточка). */
