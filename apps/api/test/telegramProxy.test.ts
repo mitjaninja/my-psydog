@@ -5,6 +5,8 @@ import net from 'node:net';
 import type { AddressInfo } from 'node:net';
 import { Bot } from 'grammy';
 import { loadConfig } from '../src/config.js';
+import { createBotSafely } from '../src/bot/bot.js';
+import { prisma } from './helpers.js';
 import {
   telegramApiRoot,
   telegramClientOptions,
@@ -93,4 +95,29 @@ test('бот с TELEGRAM_API_ROOT шлёт запрос по адресу пос
   server.close();
   assert.equal(me.username, 'pushok_care_bot');
   assert.deepEqual(paths, ['/bot123:fake/getMe']);
+});
+
+test('опечатка в TELEGRAM_API_ROOT или TELEGRAM_PROXY не роняет приложение: бот выключен, ошибка в логе', () => {
+  const logs: string[] = [];
+  for (const route of [
+    { apiRoot: 'http://pushok-tg.example.workers.dev' },
+    { apiRoot: 'pushok-tg.example.workers.dev' },
+    { apiRoot: '"https://pushok-tg.example.workers.dev"' },
+    { proxy: 'ftp://1.2.3.4' },
+  ]) {
+    const bot = createBotSafely('123:fake', 'https://app.example', { prisma }, route, (m) =>
+      logs.push(m),
+    );
+    assert.equal(bot, null);
+  }
+  assert.equal(logs.length, 4);
+  assert.ok(logs.every((m) => m.startsWith('bot is OFF')));
+  const ok = createBotSafely(
+    '123:fake',
+    'https://app.example',
+    { prisma },
+    { apiRoot: 'https://pushok-tg.example.workers.dev' },
+    () => undefined,
+  );
+  assert.ok(ok);
 });

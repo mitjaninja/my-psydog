@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 import { buildApp } from './app.js';
-import { createBot, setupBotProfile } from './bot/bot.js';
+import { createBotSafely, setupBotProfile } from './bot/bot.js';
 import { runLeadNudges, runRefNudges } from './bot/funnel.js';
 import { loadConfig } from './config.js';
 import { prisma } from './db.js';
@@ -9,15 +9,15 @@ import { runReminders } from './reminders.js';
 import { runWeekly } from './weekly.js';
 
 const config = loadConfig();
+// Неверная настройка бота (TELEGRAM_API_ROOT, TELEGRAM_PROXY) не должна ронять приложение:
+// бот выключается с понятной ошибкой в логе, Mini App и API работают дальше.
 const bot = config.botToken
-  ? createBot(
+  ? createBotSafely(
       config.botToken,
       config.webAppUrl,
       { prisma },
-      {
-        proxy: config.telegramProxy,
-        apiRoot: config.telegramApiRoot,
-      },
+      { proxy: config.telegramProxy, apiRoot: config.telegramApiRoot },
+      (msg) => console.error(msg),
     )
   : null;
 const notifier: Notifier = bot

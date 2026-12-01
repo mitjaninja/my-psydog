@@ -128,3 +128,19 @@ export async function setupBotProfile(bot: Bot, webAppUrl: string) {
     await bot.api.setMyShortDescription(BOT_PROFILE.shortDescription);
   }
 }
+
+/** createBot, но ошибка настройки посредника не роняет процесс: лог и работа без бота. */
+export function createBotSafely(
+  token: string,
+  webAppUrl: string,
+  deps: Omit<FunnelDeps, 'botUsername' | 'webAppUrl'>,
+  telegram: TelegramRoute,
+  log: (msg: string) => void,
+): Bot | null {
+  try {
+    return createBot(token, webAppUrl, deps, telegram);
+  } catch (err) {
+    log(`bot is OFF - check TELEGRAM_API_ROOT / TELEGRAM_PROXY in .env: ${(err as Error).message}`);
+    return null;
+  }
+}
