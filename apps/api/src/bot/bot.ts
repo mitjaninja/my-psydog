@@ -10,6 +10,7 @@ import {
   type FunnelDeps,
 } from './funnel.js';
 import { toMarkup } from './markup.js';
+import { sendPaced } from './pace.js';
 import { telegramClientOptions, type TelegramRoute } from './telegramClient.js';
 import { handleIncomingText, handleWeeklyCallback } from '../weekly.js';
 
@@ -25,11 +26,22 @@ export function startReply(payload: string, webAppUrl: string) {
   return { text, keyboard: new InlineKeyboard().webApp(OPEN_APP_LABEL, url) };
 }
 
+/** Ответы бота — постепенно (шаг 38): первое сразу, следующие после «печатает…». */
 async function send(ctx: Context, replies: BotReply[]) {
-  for (const r of replies) {
-    const markup = toMarkup(r);
-    await ctx.reply(r.text, markup ? { reply_markup: markup } : {});
-  }
+  const chatId = ctx.chat?.id;
+  if (chatId === undefined || !replies.length) return;
+  const { first } = sendPaced(String(chatId), replies, {
+    send: async (r) => {
+      const markup = toMarkup(r);
+      await ctx.api.sendMessage(chatId, r.text, markup ? { reply_markup: markup } : {});
+    },
+    typing: async () => {
+      await ctx.api.sendChatAction(chatId, 'typing');
+    },
+    textOf: (r) => r.text,
+    onError: (e) => console.error('bot paced send failed', e),
+  });
+  await first;
 }
 
 export function createBot(
