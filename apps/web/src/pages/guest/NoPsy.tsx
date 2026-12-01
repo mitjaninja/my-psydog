@@ -11,6 +11,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
+import { NumberedList } from '@/components/NumberedList';
 import { cn } from '@/lib/utils';
 
 function trackScreen(name: 'no_psy_screen' | 'guide_opened') {
@@ -158,19 +159,7 @@ export function HowToChoose() {
       <h1 className="mt-2 block h-[76px] text-[38px] leading-none font-bold tracking-tight">
         {page.title}
       </h1>
-      <ol className="flex flex-col gap-3 text-lg">
-        {page.items.map((t, i) => (
-          <li key={t} className="flex items-start gap-3">
-            <span
-              aria-hidden
-              className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-medium"
-            >
-              {i + 1}
-            </span>
-            <span className="pt-0.5">{t}</span>
-          </li>
-        ))}
-      </ol>
+      <NumberedList className="text-lg" items={page.items} />
       <NoteQuote>{page.note}</NoteQuote>
       <Character mood="CALM" size={130} />
       <Actions>

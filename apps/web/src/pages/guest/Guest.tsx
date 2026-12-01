@@ -14,6 +14,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
+import { NumberedList } from '@/components/NumberedList';
 import { formatDayMonth } from '@/lib/format';
 
 const KEY = ['guest'];
@@ -114,11 +115,7 @@ export function GuestPractice() {
       <p className="text-lg">{p.summary}</p>
       <Card className="text-lg">
         <CardContent>
-          <ol className="flex list-decimal flex-col gap-2 pl-5">
-            {p.steps.map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
+          <NumberedList items={p.steps} />
         </CardContent>
       </Card>
       {/* Только таймер: заметку в гостевом режиме не пишем и не храним */}

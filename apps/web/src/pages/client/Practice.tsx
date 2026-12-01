@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { api } from '@/lib/api';
 import { usePractice } from '@/lib/client';
+import { NumberedList } from '@/components/NumberedList';
 import { useMe } from '@/lib/me';
 
 export function Practice() {
@@ -65,11 +66,7 @@ export function Practice() {
       {p.inputType !== 'CHECKLIST' && (
         <Card className="text-base">
           <CardContent>
-            <ol className="flex list-decimal flex-col gap-2 pl-5">
-              {p.steps.map((s, i) => (
-                <li key={i}>{s}</li>
-              ))}
-            </ol>
+            <NumberedList items={p.steps} />
           </CardContent>
         </Card>
       )}
