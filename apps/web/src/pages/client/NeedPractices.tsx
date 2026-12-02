@@ -3,7 +3,7 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { NEED_IDS, NEEDS, type Need, type PracticeDto } from '@psydog/shared';
-import { Actions, ErrorNote, Hint, Screen } from '@/components/layout';
+import { Actions, ErrorNote, Screen } from '@/components/layout';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScaleBar } from '@/components/NeedScales';
 import { PracticeLinks } from '@/components/PracticeLinks';
@@ -26,7 +26,7 @@ export function NeedPractices() {
 
   return (
     <Screen title={NEEDS[n].title}>
-      <Hint className="text-base">{NEEDS[n].about}</Hint>
+      {/* Короткую фразу «Пушку хочется…» убрали по правке на канвасе — описание ниже её покрывает */}
       {/* Шаг 52: что это за потребность, как бывает, когда её мало, и как о ней заботиться */}
       <Card>
         <CardContent className="flex flex-col gap-3 text-base leading-relaxed">
