@@ -149,6 +149,8 @@ packages/shared  общие типы и схемы
 - `pnpm --filter @psydog/api launch send` — рассылка дня запуска: каждому своё сообщение, один раз, порциями. Повторный запуск дошлёт только тем, кому ещё не ушло.
 - `pnpm --filter @psydog/api launch delay "25 ноября"` — если запуск сдвигается: одно честное сообщение с новой датой.
 
+- `docker compose exec api pnpm exec tsx src/reset-user-cli.ts <Telegram ID>` — сбросить человека, чтобы он прошёл всё с начала: удаляет профиль (психолога или клиента) и след в боте; клиенты психолога остаются с Пушком без психолога.
+
 На сервере переменные уже в контейнере, поэтому без dotenv: `docker compose exec api pnpm exec tsx src/launch-cli.ts plan` (так же `src/report-cli.ts`).
 
 ## Проверка перед пилотом (шаг 12)
