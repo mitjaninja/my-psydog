@@ -45,7 +45,7 @@ export function ScaleBar({
         value={value}
         indicatorColor={NEED_COLORS[need]}
         aria-label={NEEDS[need].short}
-        className={linked ? 'h-3 bg-card' : 'h-2.5 bg-background'}
+        className={linked ? 'h-3 bg-background' : 'h-2.5 bg-background'}
       />
     </div>
   );
@@ -54,15 +54,15 @@ export function ScaleBar({
 /** Шкалы потребностей. `linked` (шаг 50): каждая шкала — ссылка на практики для этой потребности. */
 export function NeedScales({ scales, linked = false }: { scales: Scales; linked?: boolean }) {
   return (
-    <div className={linked ? 'flex flex-col gap-2.5' : 'flex flex-col gap-1'}>
+    <div className={linked ? 'flex flex-col' : 'flex flex-col gap-1'}>
       {NEED_IDS.map((n) =>
         linked ? (
-          // Шаг 51: каждая потребность — крупная плитка, удобно нажимать пальцем
+          // Шаг 51: каждая потребность — крупная строка без фона, разделены линией; удобно нажимать пальцем
           <Link
             key={n}
             to={`/needs/${n}`}
             aria-label={`${NEEDS[n].short}: практики`}
-            className="rounded-3xl bg-background px-4 py-4 transition-colors active:bg-accent"
+            className="border-b border-border py-4 transition-colors last:border-0 active:bg-accent/40"
           >
             <ScaleBar need={n} value={scales[n]} linked />
           </Link>
