@@ -1,4 +1,6 @@
 import { NEED_IDS, NEEDS, type Need, type NeedScales as Scales } from '@psydog/shared';
+import { Link } from 'react-router-dom';
+import { ChevronRight } from 'lucide-react';
 import { Progress } from '@/components/ui/progress';
 
 /** Мягкие цвета шкал — без красного. */
@@ -10,12 +12,28 @@ export const NEED_COLORS: Record<Need, string> = {
   LIMITS: '#b8b4e8',
 };
 
-export function ScaleBar({ need, value }: { need: Need; value: number }) {
+export function ScaleBar({
+  need,
+  value,
+  linked = false,
+}: {
+  need: Need;
+  value: number;
+  linked?: boolean;
+}) {
   return (
     <div className="flex flex-col gap-1.5">
-      <div className="flex justify-between text-sm">
+      <div className="flex items-center justify-between gap-2 text-sm">
         <span>{NEEDS[need].short}</span>
-        {value === 0 && <span className="text-muted-foreground">ждёт заботы</span>}
+        <span className="flex items-center gap-1 text-muted-foreground">
+          {value === 0 && 'ждёт заботы'}
+          {linked && (
+            <>
+              {value !== 0 && 'практики'}
+              <ChevronRight className="size-4" aria-hidden />
+            </>
+          )}
+        </span>
       </div>
       <Progress
         value={value}
@@ -27,12 +45,26 @@ export function ScaleBar({ need, value }: { need: Need; value: number }) {
   );
 }
 
-export function NeedScales({ scales }: { scales: Scales }) {
+/** Шкалы потребностей. `linked` (шаг 50): каждая шкала — ссылка на практики для этой потребности. */
+export function NeedScales({ scales, linked = false }: { scales: Scales; linked?: boolean }) {
   return (
-    <div className="flex flex-col gap-3">
-      {NEED_IDS.map((n) => (
-        <ScaleBar key={n} need={n} value={scales[n]} />
-      ))}
+    <div className="flex flex-col gap-1">
+      {NEED_IDS.map((n) =>
+        linked ? (
+          <Link
+            key={n}
+            to={`/needs/${n}`}
+            aria-label={`${NEEDS[n].short}: практики`}
+            className="-mx-2 rounded-2xl px-2 py-1.5 transition-colors active:bg-accent"
+          >
+            <ScaleBar need={n} value={scales[n]} linked />
+          </Link>
+        ) : (
+          <div key={n} className="py-1">
+            <ScaleBar need={n} value={scales[n]} />
+          </div>
+        ),
+      )}
     </div>
   );
 }

@@ -6,6 +6,7 @@ import { Onboarding } from './pages/client/Onboarding';
 import { ClientHome } from './pages/client/Home';
 import { Checkin } from './pages/client/Checkin';
 import { Practice } from './pages/client/Practice';
+import { NeedPractices } from './pages/client/NeedPractices';
 import { Done } from './pages/client/Done';
 import { History } from './pages/client/History';
 import { Settings } from './pages/client/Settings';
@@ -53,6 +54,7 @@ export function App() {
         <Route path="/home" element={<ClientHome />} />
         <Route path="/checkin" element={<Checkin />} />
         <Route path="/practice/:id" element={<Practice />} />
+        <Route path="/needs/:need" element={<NeedPractices />} />
         <Route path="/done" element={<Done />} />
         <Route path="/history" element={<History />} />
         <Route path="/settings" element={<Settings />} />

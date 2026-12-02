@@ -79,8 +79,10 @@ export function ClientHome() {
       </Button>
 
       <Card>
-        <CardContent>
-          <NeedScales scales={scales} />
+        <CardContent className="flex flex-col gap-2">
+          {/* Шаг 50: нажми на шкалу — практики для этой потребности */}
+          <p className="text-sm text-muted-foreground">Нажми на шкалу, чтобы выбрать практику</p>
+          <NeedScales scales={scales} linked />
         </CardContent>
       </Card>
 

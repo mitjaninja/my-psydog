@@ -36,7 +36,7 @@ export function Practice() {
     onSuccess: async (res) => {
       await qc.invalidateQueries({ queryKey: ['client'] });
       if (res.showCrisis) navigate('/crisis', { replace: true });
-      else navigate('/done', { replace: true, state: res });
+      else navigate('/done', { replace: true, state: { ...res, practiceId: id } });
     },
   });
 
