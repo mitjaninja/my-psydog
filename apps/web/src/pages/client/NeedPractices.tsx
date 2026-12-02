@@ -27,6 +27,14 @@ export function NeedPractices() {
   return (
     <Screen title={NEEDS[n].title}>
       <Hint className="text-base">{NEEDS[n].about}</Hint>
+      {/* Шаг 52: что это за потребность, как бывает, когда её мало, и как о ней заботиться */}
+      <Card>
+        <CardContent className="flex flex-col gap-3 text-base leading-relaxed">
+          {NEEDS[n].details.map((t) => (
+            <p key={t}>{t}</p>
+          ))}
+        </CardContent>
+      </Card>
       {home.data && (
         <Card>
           <CardContent>
@@ -34,6 +42,7 @@ export function NeedPractices() {
           </CardContent>
         </Card>
       )}
+      <p className="mt-2 text-lg font-medium">Практики</p>
       {list.isPending ? (
         <Skeleton className="h-40 w-full" />
       ) : list.data ? (
