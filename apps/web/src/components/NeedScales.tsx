@@ -22,10 +22,16 @@ export function ScaleBar({
   linked?: boolean;
 }) {
   return (
-    <div className="flex flex-col gap-1.5">
-      <div className="flex items-center justify-between gap-2 text-sm">
-        <span>{NEEDS[need].short}</span>
-        <span className="flex items-center gap-1 text-muted-foreground">
+    <div className={linked ? 'flex flex-col gap-2.5' : 'flex flex-col gap-1.5'}>
+      <div
+        className={
+          linked
+            ? 'flex items-center justify-between gap-2 text-base'
+            : 'flex items-center justify-between gap-2 text-sm'
+        }
+      >
+        <span className={linked ? 'font-medium' : undefined}>{NEEDS[need].short}</span>
+        <span className="flex shrink-0 items-center gap-1 text-sm whitespace-nowrap text-muted-foreground">
           {value === 0 && 'ждёт заботы'}
           {linked && (
             <>
@@ -39,7 +45,7 @@ export function ScaleBar({
         value={value}
         indicatorColor={NEED_COLORS[need]}
         aria-label={NEEDS[need].short}
-        className="h-2.5 bg-background"
+        className={linked ? 'h-3 bg-card' : 'h-2.5 bg-background'}
       />
     </div>
   );
@@ -48,14 +54,15 @@ export function ScaleBar({
 /** Шкалы потребностей. `linked` (шаг 50): каждая шкала — ссылка на практики для этой потребности. */
 export function NeedScales({ scales, linked = false }: { scales: Scales; linked?: boolean }) {
   return (
-    <div className="flex flex-col gap-1">
+    <div className={linked ? 'flex flex-col gap-2.5' : 'flex flex-col gap-1'}>
       {NEED_IDS.map((n) =>
         linked ? (
+          // Шаг 51: каждая потребность — крупная плитка, удобно нажимать пальцем
           <Link
             key={n}
             to={`/needs/${n}`}
             aria-label={`${NEEDS[n].short}: практики`}
-            className="-mx-2 rounded-2xl px-2 py-1.5 transition-colors active:bg-accent"
+            className="rounded-3xl bg-background px-4 py-4 transition-colors active:bg-accent"
           >
             <ScaleBar need={n} value={scales[n]} linked />
           </Link>
